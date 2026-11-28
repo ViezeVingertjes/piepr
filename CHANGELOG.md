@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.2 - 2026-11-28
 
 - The Dutch texts are rewritten to read naturally: the pages on the device, the README, the
   build guide and its diagrams
@@ -9,6 +9,8 @@
 - The hand-wired build has a second diode, in the wire of pin 6, as on the circuit board:
   nothing gets damaged when the wires turn out to be mirrored. The
   [build guide](hardware/README.md) has the new diagrams and checks
+- Installing 1.4.2 goes over USB, from [piepr.nl/installeren](https://piepr.nl/installeren/)
+  or by hand, and clears the saved WiFi network: set it up again from your phone
 
 ## 1.4.1 - 2026-11-28
 
