@@ -2,7 +2,7 @@
   "You can switch your phone back to your own WiFi. If Piepr can’t connect, Piepr-Setup returns in about 5 minutes.": "Je kunt je telefoon weer op je eigen wifi zetten. Lukt verbinden niet, dan komt Piepr-Setup na ongeveer 5 minuten terug.",
   ", port": ", poort",
   "Piepr: WiFi setup": "Piepr: wifi instellen",
-  "Connect Piepr to WiFi": "Piepr met wifi verbinden",
+  "Connect to WiFi": "Verbind met wifi",
   "Choose your network": "Kies je netwerk",
   "Scan again": "Opnieuw zoeken",
   "Only 2.4 GHz networks with a good signal are shown. Missing yours? Enable 2.4 GHz or move the router closer.": "Je ziet alleen 2,4 GHz-netwerken met een goed signaal. Staat het jouwe er niet bij? Zet 2,4 GHz aan of zet de router dichterbij.",
