@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- The Dutch texts are rewritten to read naturally: the pages on the device, the README, the
+  build guide and its diagrams
+- The status page no longer ends with the line about `piepr.local` and port `8088`
+- In Dutch, the row that shows a lost connection to Piepr fits on one line on a phone
+- The hand-wired build has a second diode, in the wire of pin 6, as on the circuit board:
+  nothing gets damaged when the wires turn out to be mirrored. The
+  [build guide](hardware/README.md) has the new diagrams and checks
+
 ## 1.4.1 - 2026-11-28
 
 - The heading of the setup page is *Connect to WiFi*: one line on a phone in English and

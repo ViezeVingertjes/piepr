@@ -12,7 +12,7 @@ same parts, with a socket for an ordinary RJ12 cable.
 
 ## 1. Parts
 
-The parts in one Piepr cost about €5.35. Resistors, diodes and heat shrink are sold
+The parts in one Piepr cost about €5.36. Resistors, diodes and heat shrink are sold
 in bags, so a first order from AliExpress comes to about €16 delivered and leaves
 plenty for more. Prices checked 27 Nov 2026 (Netherlands). Links die and prices
 change: the search term always works.
@@ -23,8 +23,8 @@ change: the search term always works.
 | RJ12 **6P6C** cable (all 6 wires), half of a 1 m cable | €1.48 | [AliExpress, variant BK1-1M](https://www.aliexpress.com/item/1005005985195084.html) | `RJ12 6P6C cable` |
 | Resistor **2.2 kΩ**, 1/4 W (1–4.7 kΩ works) | €0.02 | [AliExpress, variant 2.2K](https://www.aliexpress.com/item/1005005669886834.html) | `2.2K 1/4W resistor` |
 | Heat shrink, 2 mm and 3 mm | €0.05 | [AliExpress](https://www.aliexpress.com/item/1005008123196951.html) | `heat shrink kit` |
-| Schottky diode **1N5819** (DO-41) | €0.01 | [AliExpress](https://www.aliexpress.com/item/32886942865.html) | `1N5819 DO-41` |
-| Total | €5.35 | | |
+| 2 × Schottky diode **1N5819** (DO-41) | €0.02 | [AliExpress](https://www.aliexpress.com/item/32886942865.html) | `1N5819 DO-41` |
+| Total | €5.36 | | |
 | USB-C cable (USB-A to C) + 5 V USB charger | | most people have these | `5V USB charger` |
 | Optional: 470 µF capacitor | | only if a DSMR 5 meter powers the board | `470uF 16V capacitor` |
 
@@ -48,7 +48,7 @@ Board top view, **USB-C up**: the right-hand row is
 | 3 | Data GND | | G |
 | 4 | not used | | cut short, insulate |
 | 5 | Data (inverted, open collector) | | **4** (GPIO4) |
-| 6 | Power GND | | G |
+| 6 | Power GND | **1N5819**, stripe → cable | G |
 | | **2.2 kΩ pull-up** | | **3.3 ↔ 4** (neighbouring pads) |
 
 Belgian meters behave like DSMR 5 throughout this guide: 5 V on pin 1 and a telegram
@@ -98,16 +98,18 @@ Unplug before soldering.
 Solder the resistor **across the 3.3 and 4 pads** (either way round). Leave room in
 the 4 hole for the data wire, or solder both to the pad. Heat shrink on long legs.
 
-### Step 4: Diode in the pin 1 wire
-**Plain end → P1 wire, stripe → board.** Slide 3 mm heat shrink on first, then
-cover the diode.
+### Step 4: Diodes in the pin 1 and pin 6 wires
+**Pin 1 wire: plain end → P1 wire, stripe → board. Pin 6 wire the other way round:
+stripe → P1 wire, plain end → board.** Slide 3 mm heat shrink on first, then cover each
+diode. The diode in the pin 6 wire is there so that nothing gets damaged if the wires
+turn out to be mirrored after all.
 
-![Diode orientation](step-4-diode.svg)
+![Orientation of the diodes](step-4-diode.svg)
 
 ### Step 5: Wires to the board
 See the wiring diagram at the top of this page.
-- **5V:** pin 2 + the diode's stripe end (pin 1)
-- **G:** pin 3 + pin 6
+- **5V:** pin 2 + the stripe end of the pin 1 diode
+- **G:** pin 3 + the plain end of the pin 6 diode
 - **4:** pin 5 (next to the resistor leg)
 - **Pin 4:** cut short, heat shrink
 
@@ -120,8 +122,9 @@ See the wiring diagram at the top of this page.
 | 4 ↔ 5V | no beep |
 | plug pin 5 ↔ pad 4 | beep |
 | plug pin 2 ↔ 5V | beep |
-| plug pins 3 and 6 ↔ G | beep |
+| plug pin 3 ↔ G | beep |
 | plug pin 1 → 5V (diode mode, red probe on pin 1) | ~0.2–0.3 V; reversed: OL |
+| G → plug pin 6 (diode mode, red probe on G) | ~0.2–0.3 V; reversed: OL |
 
 ### Step 7: Flash the firmware before connecting to the meter
 [Install the firmware from your browser](https://piepr.nl/en/install/), or build your own; see the
