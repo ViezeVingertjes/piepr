@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 - 2026-11-28
+
+- The heading of the setup page is *Connect to WiFi*: one line on a phone in English and
+  in Dutch, where it took two
+- Installing 1.4.1 goes over USB, from [piepr.nl/installeren](https://piepr.nl/installeren/)
+  or by hand, and clears the saved WiFi network: set it up again from your phone
+
 ## 1.4.0 - 2026-11-28
 
 - A status page on the device: open `http://piepr.local` for the power right now, per
