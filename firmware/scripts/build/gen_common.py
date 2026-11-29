@@ -27,6 +27,12 @@ def c_defines(path, names):
     return values
 
 
+def version_from_describe(text):
+    """The firmware's version from what `git describe --tags` says: a release tag
+    without its "v" (v1.5.0 is 1.5.0), anything else as it is."""
+    return re.sub(r"^v(?=\d)", "", text.strip()) or "unknown"
+
+
 def write_if_changed(path, content, mode=None):
     """Rewrites `path` (text or bytes) only when its content changes, so builds
     stay incremental; its folder is made when it isn't there yet."""

@@ -53,5 +53,32 @@ class CDefines(unittest.TestCase):
             gen_common.c_defines(self.header("#define C (5 * 60)\n"), ["C"])
 
 
+class Version(unittest.TestCase):
+    def test_a_release_tag_loses_its_v(self):
+        self.assertEqual(gen_common.version_from_describe("v1.4.2"), "1.4.2")
+        self.assertEqual(gen_common.version_from_describe(" v1.5.0\n"), "1.5.0")
+
+    def test_work_after_a_tag_keeps_what_git_adds(self):
+        self.assertEqual(gen_common.version_from_describe("v1.4.2-3-gabc1234-dirty"), "1.4.2-3-gabc1234-dirty")
+
+    def test_a_commit_without_a_tag_stays_as_it_is(self):
+        self.assertEqual(gen_common.version_from_describe("abc1234"), "abc1234")
+        self.assertEqual(gen_common.version_from_describe("vabc"), "vabc")  # only a "v" before a digit is a version's
+
+    def test_no_answer_from_git_is_unknown(self):
+        self.assertEqual(gen_common.version_from_describe(""), "unknown")
+
+
+class CString(unittest.TestCase):
+    def test_plain_text_is_quoted(self):
+        self.assertEqual(gen_common.c_string("piepr 1.5.0"), '"piepr 1.5.0"')
+
+    def test_what_c_would_misread_is_escaped(self):
+        self.assertEqual(gen_common.c_string('a"b\\c?'), '"a\\042b\\134c\\077"')
+
+    def test_other_bytes_are_escaped_one_by_one(self):
+        self.assertEqual(gen_common.c_string("é"), '"\\303\\251"')
+
+
 if __name__ == "__main__":
     unittest.main()
