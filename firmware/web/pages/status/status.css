@@ -1,0 +1,147 @@
+:root {
+  --page: 60rem;
+}
+/* For a screen reader only. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Two columns from a tablet up: in the band at the top the power and its phases,
+ * under it the meter and Piepr. */
+.cols {
+  display: grid;
+  gap: 2.5rem 4rem;
+}
+@media (min-width: 48rem) {
+  .cols {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  main .cols {
+    align-items: start;
+  }
+}
+.hero {
+  margin-top: 2rem;
+}
+/* A number stays in one piece: on a narrow screen its name wraps instead. */
+dd {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+dd.text {
+  flex: 0 1 auto;
+  white-space: normal;
+}
+
+/* The power right now: the one large figure on the page. */
+.power {
+  margin: 0;
+}
+.power dt {
+  margin-bottom: .75rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.power dd {
+  margin: 0;
+  font-size: 4.25rem;
+  font-size: clamp(4.25rem, 3rem + 6vw, 7rem);
+  font-weight: 500;
+  line-height: .8; /* its box ends at the foot of the digits: level with the last phase */
+  letter-spacing: -.04em;
+}
+/* A phase: its name, then power, voltage and current in columns. */
+.phase {
+  display: grid;
+  grid-template-columns: 2rem;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.phase dd + dd {
+  font-weight: 400;
+}
+
+/* The pulse line closes the band; it runs in from the left once, on load. */
+.pulse {
+  overflow: hidden;
+  margin-top: 2.25rem;
+  color: var(--accent);
+}
+.pulse svg {
+  display: block;
+  width: auto;
+  height: 2rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pulse path {
+    stroke-dasharray: 1;
+    animation: run-in 5s linear both;
+  }
+  .beat {
+    animation: beat .7s ease-out;
+  }
+}
+@keyframes run-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes beat {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 75, 62, .55);
+  }
+  to {
+    box-shadow: 0 0 0 .55rem rgba(255, 75, 62, 0);
+  }
+}
+.bars {
+  margin-right: .5rem;
+}
+
+/* No headline says how things are; the page shows it. <body> carries one of:
+ *   starting  no telegram yet, soon after start-up
+ *   reading   telegrams arrive: a dot beats next to "Last telegram"
+ *   quiet     none for a while: that row turns red, the meter's values are dimmed
+ *   gone      Piepr doesn't answer: a line says so, and everything is dimmed
+ *   old       the page was out of sight for a while: dimmed until the next answer */
+.dot {
+  display: none;
+  width: .6rem;
+  height: .6rem;
+  margin-right: .5rem;
+  border-radius: 50%;
+  background: var(--pulse);
+}
+.reading .dot {
+  display: inline-block;
+}
+.bad,
+.quiet #last-cell {
+  color: var(--err);
+}
+.quiet .hero,
+.quiet #readings,
+.gone .hero,
+.gone #values,
+.old .hero,
+.old #values {
+  opacity: .45;
+}
+#gone {
+  display: none;
+  margin-bottom: 2.5rem;
+}
+.gone #gone {
+  display: block;
+}

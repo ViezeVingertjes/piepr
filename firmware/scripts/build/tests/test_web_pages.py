@@ -13,17 +13,18 @@ import web_pages
 WEB = pathlib.Path(__file__).parents[3] / "web"
 
 
-def site(pages, dutch, parts=None):
-    """A temporary web/ folder with these pages, translations and shared parts."""
+def site(pages, dutch, shared=None, layout="[[+main]]"):
+    """A temporary web/ folder with these pages (a text without sections is its
+    main), translations, files under shared/ and layout."""
     folder = tempfile.TemporaryDirectory()
-    root = pathlib.Path(folder.name)
+    files = {"lang/nl.json": json.dumps(dutch), "shared/layout.html": layout}
+    files.update({"shared/" + path: text for path, text in (shared or {}).items()})
     for name, text in pages.items():
-        (root / (name + ".html")).write_text(text, encoding="utf-8")
-    (root / "nl.json").write_text(json.dumps(dutch), encoding="utf-8")
-    if parts:
-        (root / "parts").mkdir()
-        for name, text in parts.items():
-            (root / "parts" / (name if "." in name else name + ".html")).write_text(text, encoding="utf-8")
+        files["pages/%s/%s.html" % (name, name)] = text if "[[#" in text else "[[#main]]\n" + text
+    for path, text in files.items():
+        file = pathlib.Path(folder.name) / path
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding="utf-8")
     return folder
 
 
@@ -32,9 +33,14 @@ def html(pages, name, language):
 
 
 class WebPages(unittest.TestCase):
-    def build(self, pages, dutch, parts=None):
-        with site(pages, dutch, parts) as folder:
+    def build(self, pages, dutch, **more):
+        with site(pages, dutch, **more) as folder:
             return web_pages.build(folder)
+
+    def test_a_page_is_the_folder_that_holds_it(self):
+        pages = self.build({"a": "<p>x</p>", "b": "<p>y</p>"}, {})
+        self.assertEqual(sorted(pages), ["a", "b"])
+        self.assertEqual(sorted(pages["a"]), ["en", "nl"])
 
     def test_english_keeps_the_text_and_dutch_gets_the_translation(self):
         pages = self.build({"a": "<p>[[Save]]</p>"}, {"Save": "Opslaan"})
@@ -50,32 +56,56 @@ class WebPages(unittest.TestCase):
         self.assertEqual(html(pages, "a", "en"), '<html lang="en"><b>English</b><a href="/?lang=nl">Nederlands</a>')
         self.assertEqual(html(pages, "a", "nl"), '<html lang="nl"><b>Nederlands</b><a href="/?lang=en">English</a>')
 
-    def test_shared_parts_are_put_in_and_translated(self):
-        pages = self.build({"a": "<main>\n  [[>foot]]\n</main>", "b": "<i>[[>foot]]</i>"},
-                           {"Bye": "Dag"}, parts={"foot": "<p>[[Bye]]</p>\n<p>x</p>\n"})
+    def test_the_layout_places_the_sections(self):
+        pages = self.build({"a": "[[#title]]\n[[Saved]]\n[[#header]]\n<h1>H</h1>\n[[#main]]\n<p>M</p>\n"}, {"Saved": "Opgeslagen"},
+                           layout="<title>[[+title]]</title>\n<header>\n[[+header]]\n</header>\n<main>[[+main]]</main>\n")
+        self.assertEqual(html(pages, "a", "nl"), "<title>Opgeslagen</title>\n<header>\n<h1>H</h1>\n</header>\n<main><p>M</p></main>")
+
+    def test_a_layout_line_for_a_section_the_page_leaves_out_is_dropped(self):
+        layout = "[[+main]]\n<script>(function () { [[+js]] })();</script>\n"
+        pages = self.build({"a": "<p>x</p>", "b": "[[#main]]\n<p>y</p>\n[[#js]]\nvar a = 1;\n"}, {}, layout=layout)
+        self.assertEqual(html(pages, "a", "en"), "<p>x</p>")
+        self.assertEqual(html(pages, "b", "en"), "<p>y</p>\n<script>(function(){var a=1;})();</script>")
+
+    def test_a_section_the_layout_has_no_place_for_stops_the_build(self):
+        with self.assertRaisesRegex(web_pages.PageError, r"pages/a/a.html.*\[\[#footer\]\]"):
+            self.build({"a": "[[#main]]\n<p>x</p>\n[[#footer]]\n<p>y</p>\n"}, {})
+
+    def test_text_before_the_first_section_stops_the_build(self):
+        with self.assertRaisesRegex(web_pages.PageError, "pages/a/a.html.*before the first section"):
+            self.build({"a": "<p>stray</p>\n[[#main]]\n<p>x</p>\n"}, {})
+
+    def test_shared_files_are_put_in_and_translated(self):
+        pages = self.build({"a": "<main>\n  [[>shared/html/foot.html]]\n</main>", "b": "<i>[[>shared/html/foot.html]]</i>"},
+                           {"Bye": "Dag"}, shared={"html/foot.html": "<p>[[Bye]]</p>\n<p>x</p>\n"})
         self.assertEqual(html(pages, "a", "nl"), "<main>\n<p>Dag</p>\n<p>x</p>\n</main>")
         self.assertEqual(html(pages, "b", "en"), "<i><p>Bye</p>\n<p>x</p></i>")
 
-    def test_a_part_can_be_a_stylesheet_or_a_script(self):
-        pages = self.build({"a": "<style>[[>base.css]]</style><script>[[>dom.js]]</script>"}, {},
-                           parts={"base.css": "a { color: red }\n", "dom.js": "var a = 1;\n"})
+    def test_a_page_can_put_in_a_file_of_its_own(self):
+        with site({"a": "<script>[[>pages/a/a.js]]</script>"}, {}) as folder:
+            (pathlib.Path(folder) / "pages/a/a.js").write_text("var a = 1;\n", encoding="utf-8")
+            self.assertEqual(html(web_pages.build(folder), "a", "en"), "<script>var a=1;</script>")
+
+    def test_a_shared_file_can_be_a_stylesheet_or_a_script(self):
+        pages = self.build({"a": "<style>[[>shared/css/base.css]]</style><script>[[>shared/js/dom.js]]</script>"}, {},
+                           shared={"css/base.css": "a { color: red }\n", "js/dom.js": "var a = 1;\n"})
         self.assertEqual(html(pages, "a", "en"), "<style>a{color:red}</style><script>var a=1;</script>")
 
-    def test_a_part_can_use_a_part(self):
-        pages = self.build({"a": "[[>head]]<p>x</p>"}, {"Hi": "Hoi"},
-                           parts={"head": "<style>[[>base.css]]</style>\n[[>title]]\n", "base.css": "a { b: c }",
-                                  "title": "<title>[[Hi]]</title>"})
+    def test_a_shared_file_can_use_another(self):
+        pages = self.build({"a": "[[>shared/head.html]]<p>x</p>"}, {"Hi": "Hoi"},
+                           shared={"head.html": "<style>[[>shared/base.css]]</style>\n[[>shared/title.html]]\n",
+                                   "base.css": "a { b: c }", "title.html": "<title>[[Hi]]</title>"})
         self.assertEqual(html(pages, "a", "nl"), "<style>a{b:c}</style>\n<title>Hoi</title><p>x</p>")
 
-    def test_parts_may_go_as_deep_as_the_limit(self):
-        depth = web_pages.PART_DEPTH
-        parts = {"p%d" % n: "[[>p%d]]" % (n + 1) for n in range(1, depth)}
-        parts["p%d" % depth] = "<p>x</p>"
-        self.assertEqual(html(self.build({"a": "[[>p1]]"}, {}, parts=parts), "a", "en"), "<p>x</p>")
+    def test_files_within_files_may_go_as_deep_as_the_limit(self):
+        depth = web_pages.INCLUDE_DEPTH
+        shared = {"p%d.html" % n: "[[>shared/p%d.html]]" % (n + 1) for n in range(1, depth)}
+        shared["p%d.html" % depth] = "<p>x</p>"
+        self.assertEqual(html(self.build({"a": "[[>shared/p1.html]]"}, {}, shared=shared), "a", "en"), "<p>x</p>")
 
-    def test_a_part_that_uses_itself_stops_the_build(self):
-        with self.assertRaisesRegex(web_pages.PageError, "a.html.*parts within parts"):
-            self.build({"a": "[[>loop]]"}, {}, parts={"loop": "<p>[[>loop]]</p>"})
+    def test_a_file_that_uses_itself_stops_the_build(self):
+        with self.assertRaisesRegex(web_pages.PageError, "pages/a/a.html.*files within files"):
+            self.build({"a": "[[>shared/loop.html]]"}, {}, shared={"loop.html": "<p>[[>shared/loop.html]]</p>"})
 
     def test_comments_and_spare_whitespace_are_left_out(self):
         pages = self.build({"a": "<!-- top -->\n<script>\n  /* why */\n  var a = \"[[Save]]\"; // b\n</script>"},
@@ -83,12 +113,12 @@ class WebPages(unittest.TestCase):
         self.assertEqual(html(pages, "a", "nl"), '<script>var a="Opslaan";</script>')
 
     def test_a_script_that_cannot_be_read_stops_the_build(self):
-        with self.assertRaisesRegex(web_pages.PageError, "a.html.*never ends"):
+        with self.assertRaisesRegex(web_pages.PageError, "pages/a/a.html.*never ends"):
             self.build({"a": "<script>var a = \"x;\n</script>"}, {})
 
     def test_english_text_that_could_break_the_page_stops_the_build(self):
         for bad in ('say "hi"', "it's", "a<b", "a\\b"):
-            with self.assertRaisesRegex(web_pages.PageError, "a.html", msg=bad):
+            with self.assertRaisesRegex(web_pages.PageError, "pages/a/a.html", msg=bad):
                 self.build({"a": "[[%s]]" % bad}, {bad: "x"})
 
     def test_a_missing_translation_stops_the_build(self):
@@ -104,9 +134,9 @@ class WebPages(unittest.TestCase):
             with self.assertRaises(web_pages.PageError, msg=bad):
                 self.build({"a": "[[Save]]"}, {"Save": bad})
 
-    def test_a_missing_part_stops_the_build(self):
-        with self.assertRaisesRegex(web_pages.PageError, "parts/foot.html"):
-            self.build({"a": "[[>foot]]"}, {})
+    def test_a_missing_file_stops_the_build(self):
+        with self.assertRaisesRegex(web_pages.PageError, "shared/html/foot.html is missing"):
+            self.build({"a": "[[>shared/html/foot.html]]"}, {})
 
     def test_output_is_the_same_every_time(self):
         with site({"a": "<p>[[Save]]</p>"}, {"Save": "Opslaan"}) as folder:
@@ -118,6 +148,7 @@ class WebPages(unittest.TestCase):
         for name in pages:
             self.assertIn('<html lang="en">', html(pages, name, "en"))
             self.assertIn('<html lang="nl">', html(pages, name, "nl"))
+            self.assertRegex(html(pages, name, "en"), "<title>[^<\\n]+</title>")
             for language in ("en", "nl"):
                 self.assertNotIn("[[", html(pages, name, language))
                 self.assertNotIn("<!--", html(pages, name, language))

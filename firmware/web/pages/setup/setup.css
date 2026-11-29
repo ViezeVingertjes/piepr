@@ -1,0 +1,181 @@
+/* The three steps, as pulses on a line: the ones done, and the one being done, are filled. */
+.steps {
+  display: flex;
+  align-items: flex-end;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--accent);
+}
+.steps::before {
+  content: "";
+  width: 1.25rem;
+  border-bottom: 3px solid;
+}
+.steps li {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+}
+.steps li::after {
+  content: "";
+  flex: 1;
+  border-bottom: 3px solid;
+}
+.steps b {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 2.5rem;
+  border: 3px solid var(--accent);
+  border-bottom: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.steps .on b {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* A step's heading takes the focus when the step opens, without a ring. */
+h2:focus {
+  outline: none;
+}
+.hint:empty {
+  display: none;
+}
+
+/* Why setup came back by itself: marked off by a rule above and below. */
+.banner {
+  margin: 0 0 2rem;
+  padding: .9rem 0 1rem;
+  border: solid var(--accent);
+  border-width: 3px 0;
+  font-weight: 500;
+}
+
+/* A network in the list: a button as wide as its row. */
+.net {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: .7rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.net:focus-visible {
+  outline-offset: -3px;
+}
+.net[aria-current] {
+  font-weight: 500;
+}
+.name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.lock {
+  width: 14px;
+  height: 14px;
+  fill: var(--muted);
+}
+#other {
+  margin-top: 1.5rem;
+}
+
+/* A heading with the scan button next to it. */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .25rem;
+}
+.head h2 {
+  margin: 0;
+}
+.rescan {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -.8rem; /* the arrow itself ends where the rows end */
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: var(--accent);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.rescan:disabled {
+  cursor: default;
+}
+.rescan svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rescan[aria-busy=true] svg {
+    animation: spin 1s linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+label {
+  display: block;
+  margin: 0 0 .5rem;
+  font-weight: 500;
+}
+input {
+  display: block;
+  width: 100%;
+  margin: 0 0 .5rem;
+  padding: .7rem .9rem;
+  font: inherit;
+  font-size: max(16px, 1rem); /* smaller makes an iPhone zoom in */
+  color: var(--text);
+  background: var(--bg);
+  border: 3px solid var(--line);
+  border-radius: .5rem;
+}
+input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+input[aria-invalid=true] {
+  border-color: var(--err);
+}
+.error {
+  margin: 0 0 .5rem;
+  color: var(--err);
+  font-size: .9375rem;
+}
+.error:empty {
+  display: none;
+}
+
+/* Without script the page is one plain form; with it, one step at a time. */
+html:not(.js) .js-only,
+.js .no-js,
+.js section:not(.current) {
+  display: none;
+}
+html:not(.js) section + section {
+  margin-top: 1.5rem;
+}

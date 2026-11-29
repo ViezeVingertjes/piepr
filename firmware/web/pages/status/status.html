@@ -1,0 +1,55 @@
+[[#title]]
+Piepr
+[[#css]]
+[[>shared/css/ui.css]]
+[[>pages/status/status.css]]
+[[#header]]
+<div class="wrap">
+  [[>shared/html/top.html]]
+  <h1 class="sr">[[What the meter says now]]</h1>
+  <div class="cols hero">
+    <dl class="power"><dt id="now-label">[[Using now]]</dt><dd id="now">–</dd></dl>
+    <dl class="rows" id="phases" hidden>
+      <div class="row phase"><dt>L1</dt><dd></dd><dd></dd><dd></dd></div>
+      <div class="row phase"><dt>L2</dt><dd></dd><dd></dd><dd></dd></div>
+      <div class="row phase"><dt>L3</dt><dd></dd><dd></dd><dd></dd></div>
+    </dl>
+  </div>
+</div>
+[[>shared/svg/pulse.svg]]
+[[#main]]
+<noscript><p>[[This page needs JavaScript. The same values are at]] <a href="/api/status">/api/status</a>.</p></noscript>
+<p id="old" hidden>[[This page needs a newer browser.]]</p>
+<dl class="rows bad" id="gone">
+  <div class="row"><dt>[[Connection to Piepr]]</dt><dd>[[lost, trying again]]</dd></div>
+</dl>
+<div class="cols" id="values" hidden>
+  <section id="meter" hidden>
+    <h2>[[Meter readings]]</h2>
+    <dl class="rows" id="readings">
+      <div class="row" id="row-t1"><dt>[[Used, tariff 1]]<span class="muted" hidden> ([[now]])</span></dt><dd id="t1"></dd></div>
+      <div class="row" id="row-t2"><dt>[[Used, tariff 2]]<span class="muted" hidden> ([[now]])</span></dt><dd id="t2"></dd></div>
+      <div class="row" id="row-r1"><dt>[[Returned, tariff 1]]<span class="muted" hidden> ([[now]])</span></dt><dd id="r1"></dd></div>
+      <div class="row" id="row-r2"><dt>[[Returned, tariff 2]]<span class="muted" hidden> ([[now]])</span></dt><dd id="r2"></dd></div>
+      <div class="row" id="row-gas"><dt id="gas-label"></dt><dd id="gas"></dd></div>
+      <div class="row"><dt>Meter</dt><dd class="text" id="meter-name"></dd></div>
+      <div class="row" id="row-dsmr"><dt>[[DSMR version]]</dt><dd id="dsmr"></dd></div>
+    </dl>
+  </section>
+  <section>
+    <h2>Piepr</h2>
+    <dl class="rows">
+      <div class="row"><dt>[[Last telegram]]</dt><dd id="last-cell"><i class="dot" id="dot"></i><span id="last"></span></dd></div>
+      <div class="row"><dt>[[Telegrams received]]</dt><dd id="ok"></dd></div>
+      <div class="row"><dt>[[Rejected as damaged]]</dt><dd id="bad"></dd></div>
+      <div class="row"><dt>[[Readers connected]]</dt><dd id="readers"></dd></div>
+      <div class="row"><dt>[[WiFi signal]]</dt><dd id="wifi"></dd></div>
+      <div class="row"><dt>[[Running for]]</dt><dd id="uptime"></dd></div>
+      <div class="row"><dt>Firmware</dt><dd id="firmware"></dd></div>
+    </dl>
+  </section>
+</div>
+[[#js]]
+[[>shared/js/dom.js]]
+[[>shared/js/bars.js]]
+[[>pages/status/status.js]]

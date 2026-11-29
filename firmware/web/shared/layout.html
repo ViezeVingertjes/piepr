@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="[[@lang]]">
+<head>
+[[>shared/html/head.html]]
+<title>[[+title]]</title>
+<style>
+[[>shared/css/base.css]]
+[[+css]]
+</style>
+</head>
+<body>
+<header class="field">
+[[+header]]
+</header>
+<main class="wrap">
+[[+main]]
+</main>
+<!-- Old browsers leave their script early: it is a function. -->
+<script>(function () { "use strict"; [[+js]] })();</script>
+</body>
+</html>

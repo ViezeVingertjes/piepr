@@ -1,28 +1,34 @@
 # The pages of web/, built for the firmware: every page in English and in Dutch,
 # minified (web_minify.py) and gzipped. Plain Python, used by gen_web.py and
-# tested in test_web_pages.py.
+# tested in tests/test_web_pages.py.
 #
-# In a page:
-#   [[English text]]   text to translate; the Dutch for it comes from web/nl.json
-#   [[>name]]          the shared piece web/parts/name.html; [[>name.css]] and
-#                      [[>name.js]] are web/parts/name.css and name.js. A part
-#                      may use other parts
+#   web/pages/<name>/<name>.html   a page, in sections: a line [[#title]], [[#css]],
+#                                  [[#header]], [[#main]] or [[#js]] starts one
+#   web/shared/layout.html         what every page is: [[+title]] and so on mark where
+#                                  a section goes; a line whose section the page
+#                                  leaves out is dropped
+#   web/lang/nl.json               the Dutch for every English text
+#
+# In any of them:
+#   [[English text]]   text to translate
+#   [[>path]]          the file web/<path>, put in here; it may put in others
 #   [[@lang]]          this page's language ("en" or "nl"), and [[@lang-name]] its name
 #   [[@other]]         the other language, and [[@other-name]] its name
 # Write pages to be read: indentation, blank lines and comments are left out of
 # what the device serves. The pages contain no <pre>.
-import glob
 import gzip
 import json
-import os
+import pathlib
 import re
 
 from web_minify import minify_html
 
 # language: its own name
 LANGUAGES = {"en": "English", "nl": "Nederlands"}
-PART = re.compile(r"\[\[>([a-z0-9-]+(?:\.(?:css|js))?)\]\]")
-PART_DEPTH = 8  # parts within parts; more than this is a part that uses itself
+INCLUDE = re.compile(r"\[\[>([a-z0-9][a-z0-9./-]*)\]\]")
+INCLUDE_DEPTH = 8  # files within files; more than this is a file that uses itself
+SECTION = re.compile(r"^\[\[#([a-z]+)\]\]$", re.M)
+SLOT_LINE = re.compile(r"^.*\[\[\+([a-z]+)\]\].*\n?", re.M)
 MARKED = re.compile(r"\[\[(.+?)\]\]")
 # Marked text lands inside HTML text, attributes and JavaScript strings alike.
 NOT_IN_MARKED_TEXT = ('"', "'", "\\", "<", ">", "\n")
@@ -33,68 +39,87 @@ class PageError(Exception):
     """Something in web/ that has to be fixed before the pages can be built."""
 
 
-def _read(path):
+def _read(web, path):
     try:
-        with open(path, encoding="utf-8") as f:
-            return f.read()
+        return (web / path).read_text(encoding="utf-8")
     except FileNotFoundError:
-        raise PageError("%s is missing" % path) from None
+        raise PageError("web/%s is missing" % path) from None
+
+
+def _translations(web):
+    dutch = json.loads(_read(web, "lang/nl.json"))
+    for translation in dutch.values():
+        for bad in NOT_IN_A_TRANSLATION:
+            if bad in translation:
+                raise PageError("web/lang/nl.json: %r may not contain %r" % (translation, bad))
+    return dutch
+
+
+def _in_layout(layout, page, text):
+    """The layout with the page's sections in their places."""
+    before, *pieces = SECTION.split(text)
+    if before.strip():
+        raise PageError("web/%s: text before the first section" % page)
+    sections = dict(zip(pieces[::2], pieces[1::2]))
+
+    def place(line):
+        name = line.group(1)
+        return line.group().replace("[[+%s]]" % name, sections.pop(name).strip()) if name in sections else ""
+
+    text = SLOT_LINE.sub(place, layout)
+    if sections:
+        raise PageError("web/%s: the layout has no place for [[#%s]]" % (page, "]], [[#".join(sections)))
+    return text
+
+
+def _with_includes(web, page, text):
+    for _ in range(INCLUDE_DEPTH + 1):
+        if not INCLUDE.search(text):
+            return text
+        text = INCLUDE.sub(lambda include: _read(web, include.group(1)).strip(), text)
+    raise PageError("web/%s: more than %d files within files" % (page, INCLUDE_DEPTH))
+
+
+def _in_language(page, text, language, dutch, used):
+    other = next(name for name in LANGUAGES if name != language)
+    fixed = {"@lang": language, "@lang-name": LANGUAGES[language], "@other": other, "@other-name": LANGUAGES[other]}
+
+    def swap(match):
+        text = match.group(1)
+        if text in fixed:
+            return fixed[text]
+        for bad in NOT_IN_MARKED_TEXT:
+            if bad in text:
+                raise PageError("web/%s: [[%s]] may not contain %r" % (page, text, bad))
+        if language == "en":
+            return text
+        if text not in dutch:
+            raise PageError("web/lang/nl.json: no translation for %r" % text)
+        used.add(text)
+        return dutch[text]
+
+    return MARKED.sub(swap, text)
 
 
 def build(web_dir):
     """All pages of `web_dir`: {page name: {"en": gzipped bytes, "nl": gzipped bytes}}."""
-    web_dir = os.fspath(web_dir)
-    dutch = json.loads(_read(os.path.join(web_dir, "nl.json")))
-    for translation in dutch.values():
-        for bad in NOT_IN_A_TRANSLATION:
-            if bad in translation:
-                raise PageError("web/nl.json: %r may not contain %r" % (translation, bad))
+    web = pathlib.Path(web_dir)
+    dutch = _translations(web)
+    layout = _read(web, "shared/layout.html")
     used = set()
-
-    def part(match):
-        name = match.group(1)
-        return _read(os.path.join(web_dir, "parts", name if "." in name else name + ".html")).strip()
-
-    def with_parts(page, text):
-        for _ in range(PART_DEPTH):
-            text = PART.sub(part, text)
-            if not PART.search(text):
-                return text
-        raise PageError("web/%s: more than %d parts within parts" % (page, PART_DEPTH))
-
-    def in_language(page, language):
-        other = next(name for name in LANGUAGES if name != language)
-        fixed = {"@lang": language, "@lang-name": LANGUAGES[language], "@other": other, "@other-name": LANGUAGES[other]}
-
-        def swap(match):
-            text = match.group(1)
-            if text in fixed:
-                return fixed[text]
-            for bad in NOT_IN_MARKED_TEXT:
-                if bad in text:
-                    raise PageError("web/%s: [[%s]] may not contain %r" % (page, text, bad))
-            if language == "en":
-                return text
-            if text not in dutch:
-                raise PageError("web/nl.json: no translation for %r" % text)
-            used.add(text)
-            return dutch[text]
-
-        return swap
-
     pages = {}
-    for path in sorted(glob.glob(os.path.join(web_dir, "*.html"))):
-        page = os.path.basename(path)
-        text = with_parts(page, _read(path))
-        versions = pages[page[: -len(".html")]] = {}
+    for folder in sorted((web / "pages").iterdir()):
+        page = "pages/%s/%s.html" % (folder.name, folder.name)
+        text = _with_includes(web, page, _in_layout(layout, page, _read(web, page)))
+        versions = pages[folder.name] = {}
         for language in LANGUAGES:
             try:
-                small = minify_html(MARKED.sub(in_language(page, language), text))
+                small = minify_html(_in_language(page, text, language, dutch, used))
             except ValueError as error:
                 raise PageError("web/%s: %s" % (page, error)) from None
             versions[language] = gzip.compress(small.encode("utf-8"), compresslevel=9, mtime=0)
 
     unused = sorted(set(dutch) - used)
     if unused:
-        raise PageError("web/nl.json: not used by any page: %r" % unused)
+        raise PageError("web/lang/nl.json: not used by any page: %r" % unused)
     return pages
