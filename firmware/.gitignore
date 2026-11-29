@@ -4,4 +4,10 @@ sdkconfig.*
 !sdkconfig.defaults
 managed_components/
 src/gen/
+# Where the build wrote these before src/gen/: still ignored, so that an old
+# clone can't commit its setup password by accident.
+src/secrets_gen.h
+src/version_gen.h
+src/web_pages_gen.inc
+src/web_pages_gen.h
 .vscode/

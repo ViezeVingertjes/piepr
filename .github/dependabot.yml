@@ -9,3 +9,6 @@ updates:
     directory: /firmware
     schedule:
       interval: weekly
+    ignore:
+      # A new clang-format lays the code out differently: that is a change to make on purpose.
+      - dependency-name: clang-format

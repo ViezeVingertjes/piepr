@@ -75,6 +75,37 @@ class WebPages(unittest.TestCase):
         with self.assertRaisesRegex(web_pages.PageError, "pages/a/a.html.*before the first section"):
             self.build({"a": "<p>stray</p>\n[[#main]]\n<p>x</p>\n"}, {})
 
+    def test_a_page_without_main_stops_the_build(self):
+        with self.assertRaisesRegex(web_pages.PageError, r"pages/a/a.html.*\[\[#main\]\]"):
+            self.build({"a": "[[#title]]\nT\n"}, {}, layout="<title>[[+title]]</title>\n[[+main]]\n")
+
+    def test_a_section_written_twice_stops_the_build(self):
+        with self.assertRaisesRegex(web_pages.PageError, r"pages/a/a.html.*\[\[#main\]\] twice"):
+            self.build({"a": "[[#main]]\n<p>x</p>\n[[#main]]\n<p>y</p>\n"}, {})
+
+    def test_a_stray_file_between_the_pages_is_no_page(self):
+        with site({"a": "<p>x</p>"}, {}) as folder:
+            (pathlib.Path(folder) / "pages" / ".DS_Store").write_text("x", encoding="utf-8")
+            self.assertEqual(sorted(web_pages.build(folder)), ["a"])
+
+    def test_a_file_from_outside_web_cannot_be_put_in(self):
+        with self.assertRaisesRegex(web_pages.PageError, "pages/a/a.html"):
+            self.build({"a": "[[>shared/../../secret.txt]]"}, {})
+
+    def test_a_name_in_capitals_nobody_gave_stops_the_build(self):
+        with self.assertRaisesRegex(web_pages.PageError, r"pages/a/a.html.*\{TCP_PRT\}"):
+            self.build({"a": "<p>[[Port {TCP_PRT}.]]</p>"}, {"Port {TCP_PRT}.": "Poort {TCP_PRT}."}, values={"TCP_PORT": "8088"})
+
+    def test_a_translation_may_not_add_a_placeholder(self):
+        with self.assertRaisesRegex(web_pages.PageError, r"nl.json.*'Opslaan \{naam\}'.*\{naam\}"):
+            self.build({"a": "[[Save]]"}, {"Save": "Opslaan {naam}"})
+
+    def test_translations_that_are_not_json_stop_the_build(self):
+        with site({"a": "<p>x</p>"}, {}) as folder:
+            (pathlib.Path(folder) / "lang" / "nl.json").write_text("{ nope", encoding="utf-8")
+            with self.assertRaisesRegex(web_pages.PageError, "web/lang/nl.json"):
+                web_pages.build(folder)
+
     def test_shared_files_are_put_in_and_translated(self):
         pages = self.build({"a": "<main>\n  [[>shared/html/foot.html]]\n</main>", "b": "<i>[[>shared/html/foot.html]]</i>"},
                            {"Bye": "Dag"}, shared={"html/foot.html": "<p>[[Bye]]</p>\n<p>x</p>\n"})

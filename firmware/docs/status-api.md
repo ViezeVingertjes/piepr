@@ -3,7 +3,8 @@
 What the [status page](../README.md#status-page) shows, as JSON, for a script or a dashboard.
 It needs no sign-in and changes nothing on the device.
 
-Ask for it at `piepr.local`, `piepr` or the IP address. Under any other name, such as
+Ask for it at `piepr.local`, `piepr` or the IP address (a second Piepr on the network
+is `piepr-2.local`). Under any other name, such as
 one your router made up (`piepr.lan`), the answer is `403`: that keeps a website from
 reading your meter through your browser.
 

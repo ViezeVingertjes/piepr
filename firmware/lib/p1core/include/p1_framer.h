@@ -3,7 +3,7 @@
 /*
  * DSMR P1 telegram framer: collects bytes from '/' up to "!XXXX\r\n", checks
  * the CRC16 and reports complete, valid telegrams. Plain C, no ESP-IDF
- * dependencies, unit-tested on the host (test/test_p1_framer).
+ * dependencies, unit-tested on the host (test/p1core/test_p1_framer).
  */
 
 #include <stddef.h>

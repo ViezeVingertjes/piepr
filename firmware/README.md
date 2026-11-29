@@ -172,7 +172,7 @@ Adding a board:
   modules, with AddressSanitizer and UndefinedBehaviorSanitizer.
 - `fuzz/run.sh <target> [seconds]` (needs clang); the targets are the `fuzz/fuzz_*.c` files.
 - `python3 -m unittest discover -s scripts/build`: tests of the build steps.
-- `node --test "web/test/*.test.js"` (needs Node.js 20 or newer): tests of the pages' scripts.
+- `node --test "web/test/*.test.js"` (needs Node.js 22 or newer): tests of the pages' scripts.
 - `scripts/dev/lint.sh`: strict compiler warnings for `lib/`, ruff for the Python scripts,
   shellcheck for the shell scripts.
 
@@ -197,7 +197,7 @@ The log lines are explained in the [log reference](docs/log-reference.md).
 | Build fails: `setup_pass … must be 8-63 bytes` | set `setup_pass` in `secrets.ini` |
 | No values in your software | does `http://piepr.local` show a last telegram of seconds ago? Then: right DSMR version, port 8088; does `nc piepr.local 8088` work? |
 | Status page doesn't open | only in normal mode (light on, not blinking); try the IP address instead of `piepr.local` |
-| `/api/status` answers `403` | ask for it at `piepr.local` or the IP address, not at a name your router made up. The page itself sends such a name on to the address |
+| `/api/status` answers `403` | ask for it at `piepr.local` or the IP address, not at a name your router made up. The page itself sends such a name on to the address, so it won't open where that address can't be reached (through a proxy, from another network) |
 | Build fails after an ESP-IDF / `sdkconfig.defaults` change | clean build (see Configuration) |
 
 ## More

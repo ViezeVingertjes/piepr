@@ -25,7 +25,7 @@ _Static_assert(HTTP_TASK_PRIO < TCP_SERVER_TASK_PRIO && HTTP_TASK_PRIO < P1_READ
 
 _Static_assert(HTTP_PORT == 80, "redirect_to_address() leaves the port out of its URL");
 
-#define WRONG_HOST "Ask for http://" HOSTNAME ".local or the IP address"
+#define WRONG_HOST "Ask for this device by its .local name or its IP address"
 
 static const char *TAG = LOG_TAG_WEB;
 

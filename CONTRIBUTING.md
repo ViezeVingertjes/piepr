@@ -39,7 +39,7 @@ Outside `firmware/`:
 ```bash
 python3 -m unittest discover -s tools/p1sim             # tests of the pretend meter
 python3 -m unittest discover -s firmware/scripts/build  # tests of the build steps
-node --test "firmware/web/test/*.test.js"               # tests of the pages' scripts (Node.js 20+)
+node --test "firmware/web/test/*.test.js"               # tests of the pages' scripts (Node.js 22+)
 tools/images/render_images.sh                           # after editing an image in a src/ folder (Linux)
 ```
 

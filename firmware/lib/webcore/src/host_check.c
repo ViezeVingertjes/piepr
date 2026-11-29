@@ -53,11 +53,21 @@ bool host_check_allowed(const char *host, size_t len, const char *hostname)
     if (is_ipv4(host, len)) {
         return true;
     }
-    size_t name_len = strlen(hostname);
-    size_t suffix_len = sizeof(MDNS_SUFFIX) - 1;
-    if (len != name_len && len != name_len + suffix_len) {
+    size_t at = strlen(hostname);
+    if (len < at || !same_ignoring_case(host, hostname, at)) {
         return false;
     }
-    return same_ignoring_case(host, hostname, name_len) &&
-           same_ignoring_case(host + name_len, MDNS_SUFFIX, len - name_len);
+    /* "-2": the number mDNS adds when another device already has the name. */
+    if (at < len && host[at] == '-') {
+        size_t digits_at = ++at;
+        while (at < len && ascii_is_digit((uint8_t)host[at])) {
+            at++;
+        }
+        if (at == digits_at) {
+            return false;
+        }
+    }
+    size_t suffix_len = sizeof(MDNS_SUFFIX) - 1;
+    return at == len ||
+           (len - at == suffix_len && same_ignoring_case(host + at, MDNS_SUFFIX, suffix_len));
 }

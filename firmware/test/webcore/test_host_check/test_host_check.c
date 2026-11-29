@@ -18,6 +18,16 @@ static const struct {
     { "piepr.local.:80", true },
     { "piepr", true },
     { "piepr:8080", true },
+    /* the number mDNS adds when another device already has the name */
+    { "piepr-2.local", true },
+    { "piepr-2", true },
+    { "PIEPR-13.local:80", true },
+    { "piepr-.local", false },
+    { "piepr-2x.local", false },
+    { "piepr-x.local", false },
+    { "piepr--2.local", false },
+    { "piepr-2-3.local", false },
+    { "piepr-2.lan", false },
     /* an address is nobody else's name */
     { "192.168.50.230", true },
     { "192.168.50.230:80", true },
@@ -77,6 +87,8 @@ void test_the_device_s_own_name_decides(void)
     TEST_ASSERT_TRUE(host_check_allowed("piepr-dev.local", 15, "piepr-dev"));
     TEST_ASSERT_TRUE(host_check_allowed("piepr-dev", 9, "Piepr-Dev"));
     TEST_ASSERT_FALSE(host_check_allowed("piepr.local", 11, "piepr-dev"));
+    TEST_ASSERT_TRUE(host_check_allowed("piepr-dev-2.local", 17, "piepr-dev"));
+    TEST_ASSERT_FALSE(host_check_allowed("piepr-2.local", 13, "piepr-dev"));
 }
 
 int main(void)

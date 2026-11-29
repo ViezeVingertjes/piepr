@@ -3,7 +3,8 @@
 # tested in tests/test_web_pages.py.
 #
 #   web/pages/<name>/<name>.html   a page, in sections: a line [[#title]], [[#css]],
-#                                  [[#header]], [[#main]] or [[#js]] starts one
+#                                  [[#header]], [[#main]] or [[#js]] starts one;
+#                                  only main has to be there
 #   web/shared/layout.html         what every page is: [[+title]] and so on mark where
 #                                  a section goes; a line whose section the page
 #                                  leaves out is dropped
@@ -16,9 +17,9 @@
 #   [[@other]]         the other language, and [[@other-name]] its name
 #   [[@TCP_PORT]]      a value of the firmware (FIRMWARE_VALUES below)
 # A text is translated as a whole sentence. In it, {TCP_PORT} is filled in with the
-# firmware's value, any other {name} is left for the page's script (fill() in
-# shared/js/text.js), and <code> and <b> are the tags allowed. Its Dutch must have
-# the same of each.
+# firmware's value (a name in capitals nobody gave is a mistake), any other {name}
+# is left for the page's script (fill() in shared/js/text.js), and <code> and <b>
+# are the tags allowed. Its Dutch must have the same of each.
 # Write pages to be read: indentation, blank lines and comments are left out of
 # what the device serves. The pages contain no <pre>.
 import gzip
@@ -67,12 +68,16 @@ def _check(where, text, not_allowed):
 
 
 def _translations(web):
-    dutch = json.loads(_read(web, "lang/nl.json"))
+    try:
+        dutch = json.loads(_read(web, "lang/nl.json"))
+    except json.JSONDecodeError as error:
+        raise PageError("web/lang/nl.json: %s" % error) from None
     for english, translation in dutch.items():
         _check("web/lang/nl.json", translation, NOT_IN_A_TRANSLATION)
-        kept = PLACEHOLDER_OR_TAG.findall(english)
-        if sorted(PLACEHOLDER_OR_TAG.findall(translation)) != sorted(kept):
-            raise PageError("web/lang/nl.json: %r must keep %s" % (translation, ", ".join(kept)))
+        wanted, found = (sorted(PLACEHOLDER_OR_TAG.findall(text)) for text in (english, translation))
+        if found != wanted:
+            raise PageError("web/lang/nl.json: %r has %s where %r has %s"
+                            % (translation, ", ".join(found) or "nothing", english, ", ".join(wanted) or "nothing"))
     return dutch
 
 
@@ -81,7 +86,13 @@ def _in_layout(layout, page, text):
     before, *pieces = SECTION.split(text)
     if before.strip():
         raise PageError("web/%s: text before the first section" % page)
-    sections = dict(zip(pieces[::2], pieces[1::2]))
+    names = pieces[::2]
+    sections = dict(zip(names, pieces[1::2]))
+    for name in names:
+        if names.count(name) > 1:
+            raise PageError("web/%s: [[#%s]] twice" % (page, name))
+    if "main" not in sections:
+        raise PageError("web/%s: no [[#main]]" % page)
 
     def place(line):
         name = line.group(1)
@@ -94,16 +105,28 @@ def _in_layout(layout, page, text):
 
 
 def _with_includes(web, page, text):
+    def included(include):
+        path = include.group(1)
+        if ".." in path.split("/"):
+            raise PageError("web/%s: [[>%s]] leaves web/" % (page, path))
+        return _read(web, path).strip()
+
     for _ in range(INCLUDE_DEPTH + 1):
         if not INCLUDE.search(text):
             return text
-        text = INCLUDE.sub(lambda include: _read(web, include.group(1)).strip(), text)
+        text = INCLUDE.sub(included, text)
     raise PageError("web/%s: more than %d files within files" % (page, INCLUDE_DEPTH))
 
 
 def _in_language(page, text, language, dutch, values, used):
     other = next(name for name in LANGUAGES if name != language)
     fixed = {"lang": language, "lang-name": LANGUAGES[language], "other": other, "other-name": LANGUAGES[other], **values}
+
+    def filled(place):
+        name = place.group(1)
+        if name not in values and name.isupper():  # the firmware's names are in capitals
+            raise PageError("web/%s: nothing is known as {%s}" % (page, name))
+        return values.get(name, place.group())
 
     def swap(match):
         text = match.group(1)
@@ -117,7 +140,7 @@ def _in_language(page, text, language, dutch, values, used):
                 raise PageError("web/lang/nl.json: no translation for %r" % text)
             used.add(text)
             text = dutch[text]
-        return PLACEHOLDER.sub(lambda name: values.get(name.group(1), name.group()), text)
+        return PLACEHOLDER.sub(filled, text)
 
     return MARKED.sub(swap, text)
 
@@ -138,7 +161,7 @@ def build(web_dir, values=None):
     layout = _read(web, "shared/layout.html")
     used = set()
     pages = {}
-    for folder in sorted((web / "pages").iterdir()):
+    for folder in sorted(folder for folder in (web / "pages").iterdir() if folder.is_dir()):
         page = "pages/%s/%s.html" % (folder.name, folder.name)
         text = _with_includes(web, page, _in_layout(layout, page, _read(web, page)))
         versions = pages[folder.name] = {}

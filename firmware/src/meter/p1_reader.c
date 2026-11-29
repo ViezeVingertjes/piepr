@@ -101,7 +101,7 @@ static void handle_event(const uart_event_t *ev)
  * next valid telegram is announced again. */
 static void log_stats(void)
 {
-    p1_status_t status;
+    static p1_status_t status; /* not on the task's stack */
     meter_status_get(&status);
     const p1_counts_t *counts = &status.counts;
     unsigned idle_s = (unsigned)(status.age_ms / 1000);

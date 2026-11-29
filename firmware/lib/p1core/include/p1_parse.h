@@ -3,7 +3,7 @@
 /*
  * The values in a P1 telegram: meter readings, power, voltage, current and gas,
  * as integers in their smallest unit. Plain C, no ESP-IDF dependencies, no heap,
- * unit-tested (test/test_p1_parse).
+ * unit-tested (test/p1core/test_p1_parse).
  */
 
 #include <stdbool.h>

@@ -10,7 +10,9 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-/* True when `host` (a Host header, `len` bytes) can only mean this device: an
- * IPv4 address, `hostname`, or `hostname` + ".local"; in any case, with an
- * optional closing dot and an optional ":port" of 1 to 5 digits. */
+/* True when `host` (a Host header, `len` bytes) can only mean a device like this
+ * one on the local network: an IPv4 address, `hostname`, or `hostname` + ".local";
+ * in any case, with an optional closing dot and an optional ":port" of 1 to 5
+ * digits. The name may end in "-2" or another number, which mDNS adds when two
+ * devices want the same name. */
 bool host_check_allowed(const char *host, size_t len, const char *hostname);

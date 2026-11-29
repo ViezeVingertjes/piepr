@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Looks for mistakes the builds don't catch: the libraries in lib/ under strict
-# compiler warnings, the Python scripts with ruff, the shell scripts with
-# shellcheck. Says what it found and fails when there is anything.
+# Looks for mistakes the builds don't catch: strict compiler warnings for the
+# libraries in lib/, ruff for the Python scripts, shellcheck for the shell
+# scripts. Says what it found and fails when there is anything.
 # Needs gcc, and ruff and shellcheck from requirements-dev.txt.
 set -uo pipefail
 
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../../.." || exit 1
 failed=0
 
 includes=()

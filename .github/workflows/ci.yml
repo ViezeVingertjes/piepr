@@ -13,8 +13,10 @@ on:
 permissions:
   contents: read
 
+# The workflow's name is the caller's when the release calls this one: a push to
+# main and a manual release run from main don't cancel each other.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
