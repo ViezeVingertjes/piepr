@@ -10,8 +10,8 @@ import re
 
 # --- CSS -------------------------------------------------------------------
 
-_STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', re.S)
-_CSS_PIECE = re.compile(r"/\*.*?\*/|" + _STRING.pattern, re.S)
+_STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', re.DOTALL)
+_CSS_PIECE = re.compile(r"/\*.*?\*/|" + _STRING.pattern, re.DOTALL)
 
 
 def _css_code(code):
@@ -25,7 +25,7 @@ def _css_code(code):
 def minify_css(text):
     # A comment becomes a space; then every piece that isn't a string is code.
     text = _CSS_PIECE.sub(lambda piece: " " if piece.group().startswith("/*") else piece.group(), text)
-    pieces = re.split("(%s)" % _STRING.pattern, text, flags=re.S)
+    pieces = re.split("(%s)" % _STRING.pattern, text, flags=re.DOTALL)
     return "".join(piece if i % 2 else _css_code(piece) for i, piece in enumerate(pieces)).strip()
 
 
@@ -182,8 +182,8 @@ def minify_js(text):
 
 # --- HTML ------------------------------------------------------------------
 
-_BLOCK = re.compile(r"(<(script|style)\b[^>]*>)(.*?)(</\2>)", re.S | re.I)
-_COMMENT = re.compile(r"<!--.*?-->", re.S)
+_BLOCK = re.compile(r"(<(script|style)\b[^>]*>)(.*?)(</\2>)", re.DOTALL | re.IGNORECASE)
+_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _HELD = "\x00%d\x00"  # stands in for a block while the markup around it is done
 _HELD_BLOCK = re.compile(_HELD.replace("%d", r"(\d+)"))
 

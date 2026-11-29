@@ -19,7 +19,7 @@ import time
 DEFAULT_PORT = 8088
 INTERVAL_S = {4: 10.0, 5: 1.0}  # how often a real meter sends
 VERSION_CODE = {4: "42", 5: "50"}
-EQUIPMENT_ID = "PIEPR-SIMULATOR".encode().hex().upper()  # clearly not a real meter
+EQUIPMENT_ID = b"PIEPR-SIMULATOR".hex().upper()  # clearly not a real meter
 VOLTS = 230.0
 SEND_TIMEOUT_S = 2.0
 

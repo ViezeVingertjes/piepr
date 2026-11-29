@@ -37,8 +37,8 @@ for board in $boards; do
     # The chip, as esptool names it (esp32s3) and as the chip reports itself (ESP32-S3).
     target="$(sed -n 's/^CONFIG_IDF_TARGET="\(.*\)"$/\1/p' "$project/sdkconfig.$board")"
     [ -n "$target" ] || die "no CONFIG_IDF_TARGET in sdkconfig.$board"
-    chip="$(echo "${target#esp32}" | tr a-z A-Z)"
-    chip="ESP32${chip:+-$chip}"
+    chip="${target#esp32}"
+    chip="ESP32${chip:+-${chip^^}}"
     # The board's name, from its header: env xiao-s3 is src/boards/xiao_s3.h.
     header="$project/src/boards/${board//-/_}.h"
     name="$(sed -n 's/^#define BOARD_NAME *"\(.*\)"$/\1/p' "$header" 2>/dev/null)"

@@ -8,8 +8,8 @@ import sys
 
 Import("env")  # noqa: F821  (provided by PlatformIO)
 sys.path.insert(0, env.subst("$PROJECT_DIR/scripts/build"))  # noqa: F821
-from gen_common import write_if_changed  # noqa: E402
-from web_pages import PageError, build, firmware_values  # noqa: E402
+from gen_common import write_if_changed
+from web_pages import PageError, build, firmware_values
 
 PROJECT = env.subst("$PROJECT_DIR")  # noqa: F821
 BYTES_PER_LINE = 16

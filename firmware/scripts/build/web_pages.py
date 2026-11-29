@@ -33,8 +33,8 @@ from web_minify import minify_html
 LANGUAGES = {"en": "English", "nl": "Nederlands"}
 INCLUDE = re.compile(r"\[\[>([a-z0-9][a-z0-9./-]*)\]\]")
 INCLUDE_DEPTH = 8  # files within files; more than this is a file that uses itself
-SECTION = re.compile(r"^\[\[#([a-z]+)\]\]$", re.M)
-SLOT_LINE = re.compile(r"^.*\[\[\+([a-z]+)\]\].*\n?", re.M)
+SECTION = re.compile(r"^\[\[#([a-z]+)\]\]$", re.MULTILINE)
+SLOT_LINE = re.compile(r"^.*\[\[\+([a-z]+)\]\].*\n?", re.MULTILINE)
 MARKED = re.compile(r"\[\[(.+?)\]\]")
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 TAG = re.compile(r"</?(?:code|b)>")  # the tags a text may have

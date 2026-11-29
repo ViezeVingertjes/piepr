@@ -28,7 +28,7 @@ void setup_survey_add(setup_survey_entry_t *survey, size_t *count, size_t max, u
             e->rssi_sum += rssi;
             e->scans++;
         } else if (rssi > e->scan_rssi) {
-            e->rssi_sum += rssi - e->scan_rssi;
+            e->rssi_sum = (int16_t)(e->rssi_sum + rssi - e->scan_rssi);
             e->scan_rssi = rssi;
         }
         return;

@@ -35,6 +35,7 @@ for src in "$root"/assets/src/*.svg "$root"/hardware/src/*.svg; do
         echo "$src: the <svg> tag needs width, height and aria-label, on one line" >&2
         exit 1
     fi
+    # shellcheck disable=SC2001  # in ${label//…} an & would itself need care
     label="$(sed -e 's/[\\&|]/\\&/g' <<< "$label")" # safe inside the sed below
     rm -f "$tmp"/page.*
 

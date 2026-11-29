@@ -207,10 +207,10 @@ class WebPages(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             for name in pages:
                 for language in ("en", "nl"):
-                    for n, script in enumerate(re.findall(r"<script>(.*?)</script>", html(pages, name, language), re.S)):
+                    for n, script in enumerate(re.findall(r"<script>(.*?)</script>", html(pages, name, language), re.DOTALL)):
                         path = pathlib.Path(folder) / ("%s-%s-%d.js" % (name, language, n))
                         path.write_text(script, encoding="utf-8")
-                        result = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
+                        result = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True, check=False)
                         self.assertEqual(result.returncode, 0, result.stderr)
 
 

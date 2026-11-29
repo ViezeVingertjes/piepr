@@ -14,12 +14,12 @@ SEED = FIRMWARE / "fuzz/seeds/p1_framer/v5_telegram"
 def firmware_constant(header: str, name: str) -> int:
     """The value of `#define name <number>` in one of the firmware's headers."""
     text = (FIRMWARE / header).read_text(encoding="utf-8")
-    return int(re.search(rf"^#define\s+{name}\s+(\d+)", text, re.M).group(1))
+    return int(re.search(rf"^#define\s+{name}\s+(\d+)", text, re.MULTILINE).group(1))
 
 
 def frame_ok(t: bytes) -> bool:
     """What Piepr's framer accepts: '/' ... '!' + CRC16 over that + CR LF."""
-    m = re.fullmatch(rb"(/.*!)([0-9A-F]{4})\r\n", t, re.S)
+    m = re.fullmatch(rb"(/.*!)([0-9A-F]{4})\r\n", t, re.DOTALL)
     return bool(m) and p1sim.crc16_arc(m.group(1)) == int(m.group(2), 16)
 
 

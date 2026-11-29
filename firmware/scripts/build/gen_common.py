@@ -20,7 +20,7 @@ def c_defines(path, names):
         header = f.read()
     values = {}
     for name in names:
-        define = re.search(r'^#define\s+%s\s+(?:(\d+)|"([^"\\]*)")\s*(?:/\*.*)?$' % re.escape(name), header, re.M)
+        define = re.search(r'^#define\s+%s\s+(?:(\d+)|"([^"\\]*)")\s*(?:/\*.*)?$' % re.escape(name), header, re.MULTILINE)
         if not define:
             raise ValueError("%s: no #define %s with a plain number or text" % (path, name))
         values[name] = define.group(1) or define.group(2)

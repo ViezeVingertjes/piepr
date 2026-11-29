@@ -6,7 +6,7 @@ import sys
 
 Import("env")  # noqa: F821  (provided by PlatformIO)
 sys.path.insert(0, env.subst("$PROJECT_DIR/scripts/build"))  # noqa: F821
-from gen_common import c_string, version_from_describe, write_if_changed  # noqa: E402
+from gen_common import c_string, version_from_describe, write_if_changed
 
 PROJECT = env.subst("$PROJECT_DIR")  # noqa: F821
 

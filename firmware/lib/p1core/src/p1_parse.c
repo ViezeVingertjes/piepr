@@ -182,9 +182,9 @@ static unsigned mbus_channel(span_t obis, span_t *tail)
     return (unsigned)(obis.s[2] - '0');
 }
 
-static p1_num_t *field_num(const p1_values_t *v, const field_t *f)
+static p1_num_t *field_num(p1_values_t *v, const field_t *f)
 {
-    return (p1_num_t *)((const uint8_t *)v + f->offset);
+    return (p1_num_t *)((uint8_t *)v + f->offset);
 }
 
 /* What each M-Bus channel said; the gas meter is picked once all lines are read,
@@ -279,7 +279,7 @@ static void parse_line(parser_t *p, span_t line)
     }
 }
 
-static size_t count_found(const p1_values_t *v)
+static size_t count_found(p1_values_t *v)
 {
     size_t n = (size_t)v->time.present + (size_t)v->gas_l.present;
     for (size_t i = 0; i < FIELD_COUNT; i++) {

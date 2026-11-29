@@ -1,0 +1,4 @@
+# ruff's own choice of rules, less one: the build scripts write C, where "%s"
+# reads better than an f-string full of doubled braces.
+[lint]
+ignore = ["UP031"]
