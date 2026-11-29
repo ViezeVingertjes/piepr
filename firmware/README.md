@@ -17,7 +17,7 @@ This guide is for building and changing the firmware; using a Piepr is in the
 ## Where is what
 | Path | Contents |
 |---|---|
-| `src/main.c` | Start-up (normal or setup boot); the supervisor's loop (heartbeat, recovery, restarts) |
+| `src/main.c` | Start-up (normal or setup boot) and the wiring between the modules: who gets each telegram, the 125 ms UI tick for the light and the button; the supervisor's loop (heartbeat, recovery, restarts) |
 | `src/config.h` | Tunables: hostname, port, limits, timings (when it gives up on a network or restarts: `recovery.h` and `supervisor.h` in `lib/runcore/include/`) |
 | `src/board.h`, `src/boards/` | The board being built (from its env in `platformio.ini`): pins, LED, setup button |
 | `src/meter/p1_reader.c` | UART on the board's P1 pin (inverted) → framer → the sinks `main.c` gives it (the telegram port, the light), then `meter_status`; per-minute stats in the log |
@@ -28,14 +28,14 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `src/net/network_scan.c` | Scans: the survey behind the setup page's list, and the quietest channel |
 | `src/net/wifi_driver.c` | Brings up the network stack and the WiFi driver, for the station or the hotspot |
 | `src/net/wifi_credentials.c` | The saved network (NVS, written by the setup portal) |
-| `src/ui/setup_button.c` | BOOT long-press, polled from the LED tick (nothing on a board without a button) |
+| `src/ui/setup_button.c` | BOOT long-press, looked at on every UI tick (nothing on a board without a button) |
 | `src/setup/setup_portal.c` | The setup boot: hotspot, the setup page and its requests, the timeout |
 | `src/setup/setup_request.c` | A request for setup (button, recovery), carried across the restart into the setup boot |
 | `src/setup/captive.c` | What makes a phone open the page by itself: the hotspot's DHCP options and a DNS that answers every name |
 | `src/web/status_page.c` | Normal mode: web server with the status page and `/api/status` ([status API](docs/status-api.md)) |
 | `src/web/web.c` | What both web servers share: the built pages, the language choice, sending |
 | `src/net/mdns_announce.c` | mDNS hostname + service |
-| `src/ui/status_led.c` | The light: an even blink (2 Hz) without WiFi, a double blink a second in setup mode, on when connected, a short flicker per valid telegram. Its 125 ms tick also polls the button |
+| `src/ui/status_led.c` | The light: an even blink (2 Hz) without WiFi, a double blink a second in setup mode, on when connected, a short flicker per valid telegram |
 | `web/` | The pages, in the look of piepr.nl, written once in English. `pages/<name>/` is a page: its `.html` in sections, its `.css` and its scripts. `shared/` is what pages have in common: `layout.html` (what every page is), `html/`, `css/`, `js/` and `svg/`. `lang/nl.json` has the Dutch for every sentence marked `[[like this]]`. Limits, the port and names come from the firmware's headers (`[[@TCP_PORT]]`), never typed twice. `test/` tests the scripts that work things out (`node --test`). Built into the firmware in English and Dutch, each page one file, minified (comments and spare whitespace out) and gzipped; the rules are at the top of `scripts/build/web_pages.py` |
 | `lib/p1core/` | Plain C, the meter: `crc16`, `p1_framer`, `p1_ident` (the meter's type name, for the log), `p1_parse` (the values in a telegram: readings, power, voltage, current, gas), `p1_status` (what the reader knows at one moment) |
 | `lib/textcore/` | Plain C, text: `ascii.h` (digits, letters, hex), `utf8`, `json_escape`, `json_writer` |

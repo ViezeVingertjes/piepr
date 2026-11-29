@@ -162,6 +162,22 @@ static const char *start_reason(esp_reset_reason_t reason, bool *trouble)
     }
 }
 
+/* Every UI_TICK_MS: the light shows the connection, the button is looked at. */
+static void ui_tick(void *arg)
+{
+    (void)arg;
+    status_led_tick(station_connected());
+    setup_button_poll();
+}
+
+static void start_ui_tick(void)
+{
+    esp_timer_handle_t timer;
+    const esp_timer_create_args_t timer_args = { .callback = ui_tick, .name = "ui_tick" };
+    ESP_ERROR_CHECK(esp_timer_create(&timer_args, &timer));
+    ESP_ERROR_CHECK(esp_timer_start_periodic(timer, UI_TICK_MS * 1000));
+}
+
 static void flicker_led(const uint8_t *telegram, size_t len)
 {
     (void)telegram;
@@ -190,6 +206,7 @@ void app_main(void)
     wifi_credentials_t creds;
     bool has_wifi = wifi_credentials_load(nvs_ok, &creds);
     status_led_init();
+    start_ui_tick();
 
     /* The setup portal needs NVS to store what the user enters. */
     if (nvs_ok && (setup_requested || !has_wifi)) {
