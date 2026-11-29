@@ -23,14 +23,16 @@ Everything runs from `firmware/`; the [firmware guide](firmware/README.md) has
 the layout and the conventions.
 
 ```bash
-pio test -e native            # unit tests, with sanitizers
-pio run                       # build (needs secrets.ini, see the guide)
-fuzz/run.sh p1_framer 60      # one fuzzer for a minute (needs clang)
-scripts/dev/format.sh         # format the C code (--check only reports)
+pip install -r requirements-dev.txt   # the tools below, at the versions the checks use
+pio test -e native                    # unit tests, with sanitizers
+pio run                               # build (needs secrets.ini, see the guide)
+fuzz/run.sh p1_framer 60              # one fuzzer for a minute (needs clang)
+scripts/dev/format.sh                 # format the C code (--check only reports)
+scripts/dev/lint.sh                   # strict compiler warnings, ruff, shellcheck
 ```
 
-`format.sh` needs clang-format 22.1.5 (`pip install clang-format==22.1.5`): other
-versions lay the code out differently.
+`format.sh` wants exactly the clang-format of `requirements-dev.txt`: other versions lay
+the code out differently.
 
 Outside `firmware/`:
 

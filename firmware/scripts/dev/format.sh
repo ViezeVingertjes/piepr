@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Formats the C code with .clang-format, or with --check only reports files that
-# are not formatted. Needs clang-format 22.1.5 (pip install clang-format==22.1.5):
-# other versions lay the code out differently.
+# are not formatted. Needs exactly the clang-format of requirements-dev.txt (pip
+# install -r requirements-dev.txt): other versions lay the code out differently.
 set -euo pipefail
 
-WANTED="22.1.5"
 cd "$(dirname "$0")/../.."
+WANTED="$(sed -n 's/^clang-format==//p' requirements-dev.txt)"
 
 have="$(clang-format --version | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)"
 if [ "$have" != "$WANTED" ]; then

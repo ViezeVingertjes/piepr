@@ -1,0 +1,19 @@
+name: Set up
+description: Python with the tools of firmware/requirements-dev.txt, and the release's secrets.ini when asked
+
+inputs:
+  secrets:
+    description: Write firmware/secrets.ini with the setup password of the release firmware (it is public)
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.12"
+    - run: pip install -r firmware/requirements-dev.txt
+      shell: bash
+    - if: inputs.secrets == 'true'
+      run: printf '[secrets]\nsetup_pass = piepr1234\n' > firmware/secrets.ini
+      shell: bash

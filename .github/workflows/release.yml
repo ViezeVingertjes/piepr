@@ -1,37 +1,41 @@
 name: Release
 
-# A pushed tag (v1.2.3) builds an image per board and opens a draft release with the
-# notes from CHANGELOG.md. A manual run only builds the images, as an artifact.
+# A pushed tag (v1.2.3) runs the checks, builds an image per board and opens a
+# draft release with the notes from CHANGELOG.md. A manual run stops after the
+# images, which it leaves as an artifact.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
 
-permissions:
-  contents: write
+# Each job asks for what it needs.
+permissions: {}
 
 jobs:
-  image:
-    name: Release image
+  checks:
+    name: Checks
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Release images
+    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the version string comes from git describe
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup
         with:
-          python-version: "3.12"
-      - run: pip install platformio==6.2.0 esptool==5.3.0
-      # The setup password of the release firmware; it is public.
-      - run: printf '[secrets]\nsetup_pass = piepr1234\n' > firmware/secrets.ini
-      - run: pio test -e native
-        working-directory: firmware
+          secrets: true
       - run: pio run
         working-directory: firmware
       - name: Build the images
-        id: image
         working-directory: firmware
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
@@ -40,18 +44,42 @@ jobs:
             version="$(git describe --always --tags)"
           fi
           scripts/release/release_image.sh "$version" out
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v7
+      - name: Cut the release notes from the changelog
+        if: github.ref_type == 'tag'
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$1 == "##" { p = ($2 "" == v ""); next } p' CHANGELOG.md > firmware/out/notes.md
+          grep -q '[^[:space:]]' firmware/out/notes.md || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: images
           path: firmware/out/
-      - name: Draft the release
-        if: github.event_name == 'push'
-        env:
+
+  # The only job that may write to the repository, and it runs nothing from it:
+  # it takes the files the build made and publishes them.
+  publish:
+    name: Draft the release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: images
+          path: out
+      # Lets anyone check that an image was built here, from this tag:
+      # gh attestation verify <image> -R <this repository>
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*.bin
+      - env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.image.outputs.version }}
         run: |
-          awk -v v="${VERSION#v}" '$1 == "##" { p = ($2 "" == v ""); next } p' CHANGELOG.md > notes.md
-          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section for ${VERSION#v}" >&2; exit 1; }
-          gh release create "$VERSION" --draft --verify-tag --title "Piepr ${VERSION#v}" \
-            --notes-file notes.md firmware/out/*
+          mv out/notes.md notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "Piepr ${GITHUB_REF_NAME#v}" --notes-file notes.md out/*

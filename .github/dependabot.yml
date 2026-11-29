@@ -1,0 +1,11 @@
+# Keeps the pinned actions and tools current: a pull request a week at most per kind.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/setup"]
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /firmware
+    schedule:
+      interval: weekly
