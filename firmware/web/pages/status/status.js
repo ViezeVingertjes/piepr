@@ -2,39 +2,14 @@ var POLL_MS = 2000;    /* a meter sends a telegram every second, or every ten */
 var TIMEOUT_MS = 4000; /* a request that takes longer has failed */
 var FAILS = 2;         /* requests in a row that fail before the page says so */
 var QUIET_MS = 30000;  /* without a telegram for this long, the meter isn't being read */
-var LANG = "[[@lang]]";
-var NONE = "–";
 var busy = false, fails = 0;
 var answeredAt = 0; /* when Piepr last answered */
 var shown = null; /* the count of telegrams at which the meter's values on the page were filled in */
 var rssi = null;  /* the signal the bars on the page stand for */
-var formats = {}; /* a number format per number of decimals, made once */
 
 if (!window.fetch || !window.AbortController) {
   $("old").hidden = false;
   return;
-}
-
-/* 1234.5 the way the reader's language writes it, with `digits` decimals (but no
- * fewer than `least`) and `unit` after it; a dash for a value that isn't there.
- * \u2212 is a minus sign, \u00a0 a space that keeps the unit on the number's line. */
-function number(value, unit, digits, least) {
-  if (value === undefined) { return NONE; }
-  if (least === undefined) { least = digits; }
-  var key = digits * 10 + least;
-  formats[key] = formats[key] ||
-    new Intl.NumberFormat(LANG, { minimumFractionDigits: least, maximumFractionDigits: digits });
-  return formats[key].format(value).replace("-", "\u2212") + (unit ? "\u00a0" + unit : "");
-}
-var scaled = function (value, by) { return value === undefined ? value : value / by; };
-var missing = function (value) { return value === undefined; };
-
-/* A length of time: "42 s", "12 min", "4 h 12 min", "3 d 4 h". */
-function span(s) {
-  if (s < 60) { return s + " s"; }
-  if (s < 3600) { return Math.floor(s / 60) + " min"; }
-  if (s < 86400) { return Math.floor(s / 3600) + "[[ h]] " + Math.floor(s % 3600 / 60) + " min"; }
-  return Math.floor(s / 86400) + " d " + Math.floor(s % 86400 / 3600) + "[[ h]]";
 }
 
 /* Text that is already there is left alone. */
@@ -43,18 +18,10 @@ function show(id, text) {
   if (e.textContent !== text) { e.textContent = text; }
 }
 
-/* Power is returned when the meter says so and nothing is being used. */
-function returning(m) { return m.power_returned_w > 0 && !(m.power_delivered_w > 0); }
-
 /* A phase's row and its cells: power, voltage and current, written like this. */
 var phaseRows = [].slice.call(document.querySelectorAll(".phase"));
 var phaseCells = phaseRows.map(function (row) { return [].slice.call(row.querySelectorAll("dd")); });
 var PHASE_COLUMNS = [{ unit: "W", digits: 0 }, { unit: "V", digits: 1 }, { unit: "A", digits: 2, least: 0 }];
-function phaseValues(p) {
-  var power = missing(p.delivered_w) && missing(p.returned_w) ? undefined :
-    (p.delivered_w || 0) - (p.returned_w || 0);
-  return [power, scaled(p.voltage_dv, 10), scaled(p.current_ma, 1000)];
-}
 
 /* `m`: the meter's values; without them (no telegram since Piepr started) a dash. */
 function power(m) {
@@ -92,7 +59,7 @@ function readings(m) {
   reading("r2", m.returned_t2_wh, returned, m.tariff === 2 && returning(m));
   $("row-gas").hidden = missing(m.gas_l);
   /* The gas meter reports now and then: say when. */
-  show("gas-label", "Gas" + (m.gas_time ? "[[, at ]]" + m.gas_time.slice(11, 16) : ""));
+  show("gas-label", m.gas_time ? fill("[[Gas, at {time}]]", { time: m.gas_time.slice(11, 16) }) : "Gas");
   show("gas", number(scaled(m.gas_l, 1000), "m\u00b3", 3));
   show("meter-name", m.name);
   $("row-dsmr").hidden = missing(m.dsmr_version);
@@ -102,11 +69,11 @@ function readings(m) {
 function device(s) {
   var t = s.telegrams;
   show("last", missing(t.last_ok_ms) ? "[[none yet]]" :
-    t.last_ok_ms < 2500 ? "[[just now]]" : span(Math.round(t.last_ok_ms / 1000)) + "[[ ago]]");
+    t.last_ok_ms < 2500 ? "[[just now]]" : fill("[[{time} ago]]", { time: span(Math.round(t.last_ok_ms / 1000)) }));
   show("ok", number(t.ok, "", 0));
   show("bad", number(t.crc_errors + t.overflows, "", 0));
   $("bad").className = t.last_rejected_ms < QUIET_MS ? "bad" : "";
-  show("readers", s.readers.connected + "[[ of ]]" + s.readers.max);
+  show("readers", fill("[[{n} of {max}]]", { n: s.readers.connected, max: s.readers.max }));
   if (s.wifi.rssi !== rssi) {
     rssi = s.wifi.rssi;
     $("wifi").textContent = missing(rssi) ? NONE : "";

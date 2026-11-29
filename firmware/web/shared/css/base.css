@@ -1,43 +1,5 @@
-/* What every Piepr page starts from, in the look of piepr.nl: its colours
- * (following the light or dark theme), its type, the coloured band at the top
- * with the name in it, and its buttons. */
-:root {
-  --volt: #ffc21a;
-  --ink: #0e2236;
-  --pulse: #ff4b3e; /* the dot on the i: the one red thing */
-  --bg: #fff;
-  --text: var(--ink);
-  --muted: #55657a;
-  --line: #d3dbe3;
-  --accent: var(--ink); /* the name, rules, buttons */
-  --on-accent: var(--volt);
-  --field: var(--volt); /* the band at the top */
-  --on-field: var(--ink);
-  --field-line: rgba(14, 34, 54, .25);
-  --err: #b3261e;
-  --gutter: 1.25rem;
-  --page: 30rem; /* how wide the text gets */
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b1a2a;
-    --text: #e9eef3;
-    --muted: #93a3b5;
-    --line: #22394f;
-    --accent: var(--volt);
-    --on-accent: var(--ink);
-    --field: var(--ink);
-    --on-field: #e9eef3;
-    --field-line: rgba(233, 238, 243, .2);
-    --err: #ff8a80;
-  }
-}
-@media (min-width: 48rem) {
-  :root {
-    --gutter: 3rem;
-  }
-}
-
+/* What every Piepr page starts from, in the look of piepr.nl: its type, the
+ * coloured band at the top with the name in it, and its buttons. */
 /* Ubuntu, the website's typeface, where it is installed; elsewhere the system's
  * own. Windows' Segoe UI has no medium weight: these two rules let its semibold
  * stand in. Where Segoe UI is missing they are skipped. */

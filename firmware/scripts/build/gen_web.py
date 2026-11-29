@@ -9,7 +9,7 @@ import sys
 Import("env")  # noqa: F821  (provided by PlatformIO)
 sys.path.insert(0, env.subst("$PROJECT_DIR/scripts/build"))  # noqa: F821
 from gen_common import write_if_changed  # noqa: E402
-from web_pages import PageError, build  # noqa: E402
+from web_pages import PageError, build, firmware_values  # noqa: E402
 
 PROJECT = env.subst("$PROJECT_DIR")  # noqa: F821
 BYTES_PER_LINE = 16
@@ -24,8 +24,8 @@ def c_array(name, data):
 
 
 try:
-    pages = build(os.path.join(PROJECT, "web"))
-except PageError as error:
+    pages = build(os.path.join(PROJECT, "web"), firmware_values(PROJECT))
+except (PageError, ValueError) as error:
     raise SystemExit(str(error))
 
 GENERATED = "/* Generated from web/ by scripts/build/gen_web.py - do not edit or commit. */\n"

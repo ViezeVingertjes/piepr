@@ -14,6 +14,11 @@
 #   [[>path]]          the file web/<path>, put in here; it may put in others
 #   [[@lang]]          this page's language ("en" or "nl"), and [[@lang-name]] its name
 #   [[@other]]         the other language, and [[@other-name]] its name
+#   [[@TCP_PORT]]      a value of the firmware (FIRMWARE_VALUES below)
+# A text is translated as a whole sentence. In it, {TCP_PORT} is filled in with the
+# firmware's value, any other {name} is left for the page's script (fill() in
+# shared/js/text.js), and <code> and <b> are the tags allowed. Its Dutch must have
+# the same of each.
 # Write pages to be read: indentation, blank lines and comments are left out of
 # what the device serves. The pages contain no <pre>.
 import gzip
@@ -21,6 +26,7 @@ import json
 import pathlib
 import re
 
+from gen_common import c_defines
 from web_minify import minify_html
 
 # language: its own name
@@ -30,6 +36,14 @@ INCLUDE_DEPTH = 8  # files within files; more than this is a file that uses itse
 SECTION = re.compile(r"^\[\[#([a-z]+)\]\]$", re.M)
 SLOT_LINE = re.compile(r"^.*\[\[\+([a-z]+)\]\].*\n?", re.M)
 MARKED = re.compile(r"\[\[(.+?)\]\]")
+PLACEHOLDER = re.compile(r"\{(\w+)\}")
+TAG = re.compile(r"</?(?:code|b)>")  # the tags a text may have
+PLACEHOLDER_OR_TAG = re.compile(r"\{\w+\}|" + TAG.pattern)
+# What the pages show of the firmware: a header, from the firmware folder, and its defines.
+FIRMWARE_VALUES = {
+    "lib/setupcore/include/wifi_form.h": ("WIFI_SSID_MAX_LEN", "WIFI_PASS_MIN_LEN", "WIFI_PASS_MAX_LEN"),
+    "src/config.h": ("HOSTNAME", "TCP_PORT", "SETUP_AP_SSID"),
+}
 # Marked text lands inside HTML text, attributes and JavaScript strings alike.
 NOT_IN_MARKED_TEXT = ('"', "'", "\\", "<", ">", "\n")
 NOT_IN_A_TRANSLATION = NOT_IN_MARKED_TEXT + ("[[", "]]")
@@ -46,12 +60,19 @@ def _read(web, path):
         raise PageError("web/%s is missing" % path) from None
 
 
+def _check(where, text, not_allowed):
+    for bad in not_allowed:
+        if bad in TAG.sub("", text):
+            raise PageError("%s: %r may not contain %r" % (where, text, bad))
+
+
 def _translations(web):
     dutch = json.loads(_read(web, "lang/nl.json"))
-    for translation in dutch.values():
-        for bad in NOT_IN_A_TRANSLATION:
-            if bad in translation:
-                raise PageError("web/lang/nl.json: %r may not contain %r" % (translation, bad))
+    for english, translation in dutch.items():
+        _check("web/lang/nl.json", translation, NOT_IN_A_TRANSLATION)
+        kept = PLACEHOLDER_OR_TAG.findall(english)
+        if sorted(PLACEHOLDER_OR_TAG.findall(translation)) != sorted(kept):
+            raise PageError("web/lang/nl.json: %r must keep %s" % (translation, ", ".join(kept)))
     return dutch
 
 
@@ -80,29 +101,38 @@ def _with_includes(web, page, text):
     raise PageError("web/%s: more than %d files within files" % (page, INCLUDE_DEPTH))
 
 
-def _in_language(page, text, language, dutch, used):
+def _in_language(page, text, language, dutch, values, used):
     other = next(name for name in LANGUAGES if name != language)
-    fixed = {"@lang": language, "@lang-name": LANGUAGES[language], "@other": other, "@other-name": LANGUAGES[other]}
+    fixed = {"lang": language, "lang-name": LANGUAGES[language], "other": other, "other-name": LANGUAGES[other], **values}
 
     def swap(match):
         text = match.group(1)
-        if text in fixed:
-            return fixed[text]
-        for bad in NOT_IN_MARKED_TEXT:
-            if bad in text:
-                raise PageError("web/%s: [[%s]] may not contain %r" % (page, text, bad))
-        if language == "en":
-            return text
-        if text not in dutch:
-            raise PageError("web/lang/nl.json: no translation for %r" % text)
-        used.add(text)
-        return dutch[text]
+        if text.startswith("@"):
+            if text[1:] not in fixed:
+                raise PageError("web/%s: nothing is known as [[%s]]" % (page, text))
+            return fixed[text[1:]]
+        _check("web/" + page, text, NOT_IN_MARKED_TEXT)
+        if language != "en":
+            if text not in dutch:
+                raise PageError("web/lang/nl.json: no translation for %r" % text)
+            used.add(text)
+            text = dutch[text]
+        return PLACEHOLDER.sub(lambda name: values.get(name.group(1), name.group()), text)
 
     return MARKED.sub(swap, text)
 
 
-def build(web_dir):
-    """All pages of `web_dir`: {page name: {"en": gzipped bytes, "nl": gzipped bytes}}."""
+def firmware_values(firmware_dir):
+    """The firmware's own values the pages show, read from its headers."""
+    values = {}
+    for header, names in FIRMWARE_VALUES.items():
+        values.update(c_defines(pathlib.Path(firmware_dir) / header, names))
+    return values
+
+
+def build(web_dir, values=None):
+    """All pages of `web_dir`: {page name: {"en": gzipped bytes, "nl": gzipped bytes}}.
+    `values`: what [[@NAME]] and {NAME} stand for."""
     web = pathlib.Path(web_dir)
     dutch = _translations(web)
     layout = _read(web, "shared/layout.html")
@@ -114,7 +144,7 @@ def build(web_dir):
         versions = pages[folder.name] = {}
         for language in LANGUAGES:
             try:
-                small = minify_html(_in_language(page, text, language, dutch, used))
+                small = minify_html(_in_language(page, text, language, dutch, values or {}, used))
             except ValueError as error:
                 raise PageError("web/%s: %s" % (page, error)) from None
             versions[language] = gzip.compress(small.encode("utf-8"), compresslevel=9, mtime=0)

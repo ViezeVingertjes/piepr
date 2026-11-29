@@ -1,5 +1,6 @@
 # Shared helpers for the PlatformIO pre-build scripts in this folder.
 import os
+import re
 
 
 def c_string(text):
@@ -10,6 +11,20 @@ def c_string(text):
         c = chr(b)
         out.append(c if 0x20 <= b < 0x7F and c not in '\\"?' else "\\%03o" % b)
     return '"' + "".join(out) + '"'
+
+
+def c_defines(path, names):
+    """The value of each `#define NAME 123` or `#define NAME "text"` in the C header
+    `path`, as text without its quotes."""
+    with open(path, encoding="utf-8") as f:
+        header = f.read()
+    values = {}
+    for name in names:
+        define = re.search(r'^#define\s+%s\s+(?:(\d+)|"([^"\\]*)")\s*(?:/\*.*)?$' % re.escape(name), header, re.M)
+        if not define:
+            raise ValueError("%s: no #define %s with a plain number or text" % (path, name))
+        values[name] = define.group(1) or define.group(2)
+    return values
 
 
 def write_if_changed(path, content, mode=None):

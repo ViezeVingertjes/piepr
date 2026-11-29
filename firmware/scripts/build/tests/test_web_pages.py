@@ -33,9 +33,9 @@ def html(pages, name, language):
 
 
 class WebPages(unittest.TestCase):
-    def build(self, pages, dutch, **more):
+    def build(self, pages, dutch, values=None, **more):
         with site(pages, dutch, **more) as folder:
-            return web_pages.build(folder)
+            return web_pages.build(folder, values)
 
     def test_a_page_is_the_folder_that_holds_it(self):
         pages = self.build({"a": "<p>x</p>", "b": "<p>y</p>"}, {})
@@ -138,12 +138,59 @@ class WebPages(unittest.TestCase):
         with self.assertRaisesRegex(web_pages.PageError, "shared/html/foot.html is missing"):
             self.build({"a": "[[>shared/html/foot.html]]"}, {})
 
+    def test_a_value_of_the_firmware_can_be_written_anywhere(self):
+        pages = self.build({"a": '<input data-max="[[@WIFI_SSID_MAX_LEN]]">'}, {}, values={"WIFI_SSID_MAX_LEN": "32"})
+        self.assertEqual(html(pages, "a", "en"), '<input data-max="32">')
+
+    def test_a_value_nobody_gave_stops_the_build(self):
+        with self.assertRaisesRegex(web_pages.PageError, r"pages/a/a.html.*\[\[@NOPE\]\]"):
+            self.build({"a": "[[@NOPE]]"}, {})
+
+    def test_a_value_inside_a_sentence_is_filled_in_in_both_languages(self):
+        pages = self.build({"a": "<p>[[Port {TCP_PORT}.]]</p>"}, {"Port {TCP_PORT}.": "Poort {TCP_PORT}."}, values={"TCP_PORT": "8088"})
+        self.assertEqual(html(pages, "a", "en"), "<p>Port 8088.</p>")
+        self.assertEqual(html(pages, "a", "nl"), "<p>Poort 8088.</p>")
+
+    def test_other_placeholders_are_left_for_the_browser(self):
+        pages = self.build({"a": "<script>var a = \"[[For {ssid}.]]\";</script>"}, {"For {ssid}.": "Voor {ssid}."})
+        self.assertEqual(html(pages, "a", "nl"), '<script>var a="Voor {ssid}.";</script>')
+
+    def test_a_translation_must_keep_its_placeholders(self):
+        with self.assertRaisesRegex(web_pages.PageError, r"nl.json.*'Maximaal tekens'.*\{max\}"):
+            self.build({"a": "[[Max {max} characters]]"}, {"Max {max} characters": "Maximaal tekens"})
+
+    def test_code_is_allowed_in_a_sentence(self):
+        pages = self.build({"a": "<p>[[Open <code>piepr.local</code> now.]]</p>"},
+                           {"Open <code>piepr.local</code> now.": "Open nu <code>piepr.local</code>."})
+        self.assertEqual(html(pages, "a", "nl"), "<p>Open nu <code>piepr.local</code>.</p>")
+
+    def test_b_is_allowed_in_a_sentence(self):
+        pages = self.build({"a": "<p>[[Joining <b></b> now.]]</p>"}, {"Joining <b></b> now.": "Nu verbinden met <b></b>."})
+        self.assertEqual(html(pages, "a", "nl"), "<p>Nu verbinden met <b></b>.</p>")
+
+    def test_any_other_tag_in_a_sentence_stops_the_build(self):
+        with self.assertRaisesRegex(web_pages.PageError, "pages/a/a.html"):
+            self.build({"a": "[[Open <i>this</i>]]"}, {"Open <i>this</i>": "x"})
+
+    def test_a_translation_must_keep_its_code(self):
+        with self.assertRaisesRegex(web_pages.PageError, "nl.json.*<code>"):
+            self.build({"a": "[[Open <code>x</code>]]"}, {"Open <code>x</code>": "Open x"})
+
+    def test_the_firmware_s_values_are_read_from_its_headers(self):
+        values = web_pages.firmware_values(WEB.parent)
+        self.assertEqual(values["WIFI_SSID_MAX_LEN"], "32")
+        self.assertEqual(values["WIFI_PASS_MIN_LEN"], "8")
+        self.assertEqual(values["WIFI_PASS_MAX_LEN"], "63")
+        self.assertEqual(values["TCP_PORT"], "8088")
+        self.assertEqual(values["HOSTNAME"], "piepr")
+        self.assertEqual(values["SETUP_AP_SSID"], "Piepr-Setup")
+
     def test_output_is_the_same_every_time(self):
         with site({"a": "<p>[[Save]]</p>"}, {"Save": "Opslaan"}) as folder:
             self.assertEqual(web_pages.build(folder), web_pages.build(folder))
 
     def test_the_real_pages_build_in_both_languages(self):
-        pages = web_pages.build(WEB)
+        pages = web_pages.build(WEB, web_pages.firmware_values(WEB.parent))
         self.assertEqual(sorted(pages), ["invalid", "saved", "setup", "status"])
         for name in pages:
             self.assertIn('<html lang="en">', html(pages, name, "en"))
@@ -156,7 +203,7 @@ class WebPages(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_the_scripts_in_the_real_pages_are_valid_javascript(self):
-        pages = web_pages.build(WEB)
+        pages = web_pages.build(WEB, web_pages.firmware_values(WEB.parent))
         with tempfile.TemporaryDirectory() as folder:
             for name in pages:
                 for language in ("en", "nl"):

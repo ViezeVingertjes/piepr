@@ -31,5 +31,27 @@ class WriteIfChanged(unittest.TestCase):
                 self.assertEqual(f.read(), b"b")
 
 
+class CDefines(unittest.TestCase):
+    def header(self, text):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = os.path.join(folder.name, "x.h")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        return path
+
+    def test_numbers_and_strings_are_read(self):
+        path = self.header('#define A 32\n#define  B   "piepr" /* x */\n#define AB 7\n')
+        self.assertEqual(gen_common.c_defines(path, ["A", "B"]), {"A": "32", "B": "piepr"})
+
+    def test_a_define_that_is_missing_is_named(self):
+        with self.assertRaisesRegex(ValueError, "x.h.*MISSING"):
+            gen_common.c_defines(self.header("#define A 32\n"), ["MISSING"])
+
+    def test_a_define_that_is_not_a_plain_value_is_named(self):
+        with self.assertRaisesRegex(ValueError, "x.h.*C"):
+            gen_common.c_defines(self.header("#define C (5 * 60)\n"), ["C"])
+
+
 if __name__ == "__main__":
     unittest.main()

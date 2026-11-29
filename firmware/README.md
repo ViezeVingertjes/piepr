@@ -31,7 +31,7 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `src/web/web.c` | What both web servers share: the built pages, the language choice, sending |
 | `src/net/mdns_announce.c` | mDNS hostname + service |
 | `src/ui/status_led.c` | The light: an even blink (2 Hz) without WiFi, a double blink a second in setup mode, on when connected, a short flicker per valid telegram. Its 125 ms tick also polls the button |
-| `web/` | The pages, in the look of piepr.nl, written once in English. `pages/<name>/` is a page: its `.html` in sections, its `.css` and `.js`. `shared/` is what pages have in common: `layout.html` (what every page is), `html/`, `css/`, `js/` and `svg/`. `lang/nl.json` has the Dutch for every text marked `[[like this]]`. Built into the firmware in English and Dutch, each page one file, minified (comments and spare whitespace out) and gzipped |
+| `web/` | The pages, in the look of piepr.nl, written once in English. `pages/<name>/` is a page: its `.html` in sections, its `.css` and its scripts. `shared/` is what pages have in common: `layout.html` (what every page is), `html/`, `css/`, `js/` and `svg/`. `lang/nl.json` has the Dutch for every sentence marked `[[like this]]`. Limits, the port and names come from the firmware's headers (`[[@TCP_PORT]]`), never typed twice. `test/` tests the scripts that work things out (`node --test`). Built into the firmware in English and Dutch, each page one file, minified (comments and spare whitespace out) and gzipped; the rules are at the top of `scripts/build/web_pages.py` |
 | `lib/p1core/` | Plain C, the meter: `crc16`, `p1_framer`, `p1_ident` (the meter's type name, for the log), `p1_parse` (the values in a telegram: readings, power, voltage, current, gas), `p1_status` (what the reader knows at one moment) |
 | `lib/textcore/` | Plain C, text: `ascii.h` (digits, letters, hex), `utf8`, `json_escape`, `json_writer` |
 | `lib/setupcore/` | Plain C, WiFi setup: `wifi_form`, `captive_dns`, `channel_pick`, `setup_reason` (why setup started), `setup_networks` (the list of nearby networks), `setup_json` (the setup page's JSON) |
@@ -158,6 +158,7 @@ Adding a board:
   modules, with AddressSanitizer and UndefinedBehaviorSanitizer.
 - `fuzz/run.sh <target> [seconds]` (needs clang); the targets are the `fuzz/fuzz_*.c` files.
 - `python3 -m unittest discover -s scripts/build`: tests of the build steps.
+- `node --test "web/test/*.test.js"` (needs Node.js 20 or newer): tests of the pages' scripts.
 
 ## Security
 - The TCP stream is **plain text without authentication** on your LAN, by design.

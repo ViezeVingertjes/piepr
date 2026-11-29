@@ -1,18 +1,11 @@
 /* Old browsers get the plain form, which works without script. */
 if (!window.fetch || !window.TextEncoder || !window.URLSearchParams) { return; }
 document.documentElement.classList.add("js");
-var SSID_MAX = 32, PASS_MIN = 8, PASS_MAX = 63; /* bytes, as checked on the device */
 var SCAN_POLL_MS = 1000, SCAN_POLLS = 60, KEEPALIVE_MS = 60000;
 var KEPT = "piepr-setup"; /* sessionStorage: what the language link carries over */
 var ssid = $("ssid"), pass = $("pass");
 var steps = ["step-network", "step-password", "step-confirm", "step-done"];
 var picked = null; /* the listed network chosen; null for "Other network…" */
-var bytes = function (s) { return new TextEncoder().encode(s).length; };
-/* Limits count bytes: say so when the text has letters that take more than one. */
-var tooLong = function (s, max) {
-  return "[[Too long: max ]]" + max + "[[ characters]]" +
-    (bytes(s) !== s.length ? "[[ (accents and emoji count extra).]]" : ".");
-};
 var current = function (id) { return $(id).classList.contains("current"); };
 var openPick = function () { return picked !== null && !picked.secure; };
 var otherOpen = function () { return !$("other").classList.contains("no-js"); };
@@ -31,16 +24,14 @@ function setError(input, id, msg) {
   return !msg;
 }
 
+/* The limits are the device's own, written on the fields. */
 function checkSsid() {
-  var n = bytes(ssid.value);
-  return setError(ssid, "ssid-error", n === 0 ? "[[Enter a network name.]]" :
-    n > SSID_MAX ? tooLong(ssid.value, SSID_MAX) : "");
+  return setError(ssid, "ssid-error", ssidError(ssid.value, +ssid.dataset.max));
 }
 
 function checkPass() {
-  var n = bytes(pass.value), required = picked !== null && picked.secure;
-  return setError(pass, "pass-error", n > PASS_MAX ? tooLong(pass.value, PASS_MAX) :
-    (n > 0 || required) && n < PASS_MIN ? "[[At least ]]" + PASS_MIN + "[[ characters.]]" : "");
+  return setError(pass, "pass-error",
+    passError(pass.value, +pass.dataset.min, +pass.dataset.max, picked !== null && picked.secure));
 }
 
 var LOCK = '<svg class="lock" viewBox="0 0 16 16" role="img" aria-label="[[Secured]]"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7h1zm2 0h4V5a2 2 0 0 0-4 0v2z"/></svg>';
@@ -85,7 +76,7 @@ function pickOther() {
 }
 
 function askPass() {
-  $("password-for").textContent = "[[For “]]" + ssid.value + "”.";
+  $("password-for").textContent = fill("[[For “{ssid}”.]]", { ssid: ssid.value });
   $("pass-hint").hidden = !!picked;
   setError(pass, "pass-error", "");
   show("step-password");
@@ -98,9 +89,10 @@ function confirm() {
   show("step-confirm");
 }
 
+/* Why setup came back by itself, about the network {ssid}. */
 var REASONS = {
-  no_connect: function (s) { return "[[Couldn’t connect to “]]" + s + "[[”. If your router was off, just close this page: Piepr retries within 5 minutes.]]"; },
-  auth: function (s) { return "“" + s + "[[” rejected the password, or the signal is too weak. Pick it and try again.]]"; }
+  no_connect: "[[Couldn’t connect to “{ssid}”. If your router was off, just close this page: Piepr retries within 5 minutes.]]",
+  auth: "[[“{ssid}” rejected the password, or the signal is too weak. Pick it and try again.]]"
 };
 
 function scanning(on, msg) {
@@ -112,7 +104,7 @@ function scanning(on, msg) {
 /* Shows the networks: after a new scan, or (`fresh` false) the list the device has. */
 function load(fresh) {
   var polls = 0;
-  function failed() { scanning(false, "[[Scan failed. Still on Piepr-Setup? Tap ↻ to retry.]]"); }
+  function failed() { scanning(false, "[[Scan failed. Still on {SETUP_AP_SSID}? Tap ↻ to retry.]]"); }
   /* A poll can drop while the hotspot is off-channel: retry until SCAN_POLLS. */
   function poll() {
     if (++polls > SCAN_POLLS) { failed(); return; }
@@ -122,7 +114,7 @@ function load(fresh) {
     if (!r.ok) { throw new Error(r.status); }
     return r.json().then(function (state) {
       if (REASONS[state.reason]) {
-        $("banner").textContent = REASONS[state.reason](state.reason_ssid);
+        $("banner").textContent = fill(REASONS[state.reason], { ssid: state.reason_ssid });
         $("banner").hidden = false;
       }
       if (state.scanning) { fresh = true; poll(); return; }
@@ -176,10 +168,10 @@ $("form").addEventListener("submit", function (e) {
   fetch($("form").action, { method: "POST", body: new URLSearchParams(new FormData($("form"))) })
     .then(function (r) {
       /* The device restarts now: the language link would lead nowhere. */
-      if (r.ok) { $("done-ssid").textContent = ssid.value; $("lang").parentNode.hidden = true; show("step-done"); return; }
+      if (r.ok) { $("done").querySelector("b").textContent = ssid.value; $("lang").parentNode.hidden = true; show("step-done"); return; }
       fail(r.status === 400 ? "[[Name or password not accepted.]]" : "[[Saving failed. Try again.]]");
     })
-    .catch(function () { fail("[[No reply. If Piepr’s light stays on, it’s saved; otherwise rejoin Piepr-Setup and try again.]]"); });
+    .catch(function () { fail("[[No reply. If Piepr’s light stays on, it’s saved; otherwise rejoin {SETUP_AP_SSID} and try again.]]"); });
 });
 
 var kept = takeKept();

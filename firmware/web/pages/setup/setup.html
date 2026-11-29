@@ -1,7 +1,7 @@
 [[#title]]
 [[Piepr: WiFi setup]]
 [[#css]]
-[[>shared/css/ui.css]]
+[[>shared/css/components.css]]
 [[>pages/setup/setup.css]]
 [[#header]]
 <div class="wrap">
@@ -19,7 +19,7 @@
   <p class="hint js-only">[[Only 2.4 GHz networks with a good signal are shown. Missing yours? Enable 2.4 GHz or move the router closer.]]</p>
   <div id="other" class="no-js">
     <label for="ssid">[[Network name]]</label>
-    <input id="ssid" name="ssid" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <input id="ssid" name="ssid" data-max="[[@WIFI_SSID_MAX_LEN]]" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <p class="hint">[[2.4 GHz only.]]</p>
     <p class="error" id="ssid-error" role="alert"></p>
     <div class="actions js-only"><button type="button" class="btn" id="other-next">[[Next]]</button></div>
@@ -29,7 +29,7 @@
   <h2 class="js-only" tabindex="-1">[[Enter the password]]</h2>
   <p class="muted js-only" id="password-for"></p>
   <label for="pass">[[Password]]</label>
-  <input id="pass" name="pass" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <input id="pass" name="pass" type="text" data-min="[[@WIFI_PASS_MIN_LEN]]" data-max="[[@WIFI_PASS_MAX_LEN]]" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
   <p class="hint" id="pass-hint">[[Leave empty for an open network.]]</p>
   <p class="error" id="pass-error" role="alert"></p>
   <div class="actions js-only">
@@ -51,11 +51,13 @@
 </section>
 <section id="step-done" class="js-only">
   <h2 tabindex="-1">[[Saved]]</h2>
-  <p>[[Piepr is joining]] <strong id="done-ssid"></strong>[[. When its light stays on, it’s connected.]]</p>
+  <p id="done">[[Piepr is joining <b></b>. When its light stays on, it’s connected.]]</p>
   [[>shared/html/after-save.html]]
 </section>
 </form>
 [[#js]]
 [[>shared/js/dom.js]]
+[[>shared/js/text.js]]
 [[>shared/js/bars.js]]
+[[>pages/setup/validate.js]]
 [[>pages/setup/setup.js]]

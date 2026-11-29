@@ -31,6 +31,8 @@ jobs:
         working-directory: firmware
       - name: Build scripts
         run: python3 -m unittest discover -s firmware/scripts/build -v
+      - name: Page scripts
+        run: node --test "firmware/web/test/*.test.js"
       - name: Simulator
         run: python3 -m unittest discover -s tools/p1sim -v
 
