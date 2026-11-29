@@ -19,7 +19,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lwip/sockets.h"
-#include "setup_state.h"
+#include "setup_json.h"
 #include "ui/status_led.h"
 #include "web/web.h"
 #include "net/wifi.h"
@@ -106,15 +106,15 @@ static void note_activity(void)
 static esp_err_t handle_state(httpd_req_t *req)
 {
     note_activity();
-    char *json = malloc(SETUP_STATE_JSON_MAX);
+    char *json = malloc(SETUP_JSON_MAX);
     if (json == NULL) {
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
     }
     const portal_t *portal = req->user_ctx;
     bool scanning = atomic_load(&portal->scanning);
-    size_t len = setup_state_json((setup_reason_t)s_request.reason, s_request.reason_ssid,
-                                  portal->networks, scanning ? 0 : portal->network_count, scanning,
-                                  json, SETUP_STATE_JSON_MAX);
+    size_t len =
+        setup_json((setup_reason_t)s_request.reason, s_request.reason_ssid, portal->networks,
+                   scanning ? 0 : portal->network_count, scanning, json, SETUP_JSON_MAX);
     esp_err_t err =
         len > 0 ? web_send(req, HTTPD_200, "application/json", json, len)
                 : httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "State too large");

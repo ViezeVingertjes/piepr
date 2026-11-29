@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 #include "esp_netif.h"
-#include "setup_types.h"
+#include "setup_networks.h"
 #include "wifi_form.h"
 
 /* Station mode with hostname HOSTNAME; reconnects with a 1 -> 30 s back-off.

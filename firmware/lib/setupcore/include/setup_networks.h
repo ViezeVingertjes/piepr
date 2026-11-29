@@ -1,16 +1,27 @@
 #pragma once
 
 /*
- * What the setup page shows: the nearby networks from the last scan and why
- * the device entered setup. Plain C, no ESP-IDF dependencies, unit-tested.
+ * The nearby networks the setup page offers: the strongest usable ones, by
+ * their signal averaged over a few scans. Plain C, no ESP-IDF dependencies,
+ * unit-tested.
  */
 
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
-#include "json_escape.h"
-#include "setup_types.h"
+#include "wifi_form.h"
+
+/* Networks offered on the setup page: the strongest few that are usable. A
+ * weaker or hidden network can still be typed in by name. */
+#define SETUP_SCAN_LIST_MAX 10
+#define SETUP_SCAN_MIN_RSSI (-80) /* dBm; weaker links don't stay connected reliably */
+
+typedef struct {
+    char ssid[WIFI_SSID_MAX_LEN + 1];
+    int8_t rssi; /* dBm */
+    bool secure;
+} setup_network_t;
 
 /* Adds one scan result to `list` (`*count` entries, at most SETUP_SCAN_LIST_MAX),
  * kept sorted strongest first. Networks weaker than SETUP_SCAN_MIN_RSSI, and
@@ -43,20 +54,3 @@ void setup_survey_add(setup_survey_entry_t *survey, size_t *count, size_t max, u
 /* Fills `list` like setup_networks_add, using each network's average signal. */
 void setup_survey_result(const setup_survey_entry_t *survey, size_t count, setup_network_t *list,
                          size_t *list_count);
-
-#define SETUP_STATE_JSON_FIXED                                                                     \
-    "{\"reason\":\"no_connect\",\"reason_ssid\":\"\",\"scanning\":false,\"networks\":[]}"
-#define SETUP_STATE_JSON_NETWORK "{\"ssid\":\"\",\"rssi\":-128,\"secure\":false},"
-#define SETUP_STATE_JSON_MAX                                                                       \
-    (sizeof(SETUP_STATE_JSON_FIXED) + JSON_ESCAPE_MAX(WIFI_SSID_MAX_LEN) +                         \
-     SETUP_SCAN_LIST_MAX *                                                                         \
-         (sizeof(SETUP_STATE_JSON_NETWORK) + JSON_ESCAPE_MAX(WIFI_SSID_MAX_LEN)))
-
-/* "none", "no_connect" or "auth" (also the JSON value). */
-const char *setup_reason_name(setup_reason_t reason);
-
-/* Writes {"reason":"none|no_connect|auth","reason_ssid":"…","scanning":false,"networks":[{"ssid":
- * "…","rssi":-60,"secure":true},…]} to `out`, NUL-terminated. `reason_ssid`
- * may be NULL. Returns the length, or 0 (with `out` = "") when it doesn't fit. */
-size_t setup_state_json(setup_reason_t reason, const char *reason_ssid, const setup_network_t *nets,
-                        size_t count, bool scanning, char *out, size_t out_size);

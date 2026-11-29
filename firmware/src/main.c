@@ -13,7 +13,7 @@
 #include "nvs_flash.h"
 #include "meter/p1_reader.h"
 #include "recovery.h"
-#include "setup_state.h"
+#include "setup_reason.h"
 #include "ui/setup_button.h"
 #include "setup/setup_portal.h"
 #include "ui/status_led.h"

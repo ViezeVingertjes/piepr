@@ -3,7 +3,7 @@
 /*
  * Writes JSON into a fixed buffer, piece by piece; once something doesn't fit,
  * the rest is skipped and the result is empty. Plain C, no ESP-IDF
- * dependencies, no heap; tested through setup_state and status_json.
+ * dependencies, no heap; tested through setup_json and status_json.
  */
 
 #include <stdbool.h>

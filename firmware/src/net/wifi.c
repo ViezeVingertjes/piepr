@@ -11,7 +11,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
-#include "setup_state.h"
+#include "setup_networks.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gen/secrets_gen.h"

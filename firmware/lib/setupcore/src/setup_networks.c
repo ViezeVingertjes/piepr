@@ -1,8 +1,7 @@
-#include "setup_state.h"
+#include "setup_networks.h"
 
 #include <string.h>
 
-#include "json_writer.h"
 #include "utf8.h"
 
 /* Names the page can show and post back unchanged. */
@@ -106,35 +105,4 @@ void setup_survey_result(const setup_survey_entry_t *survey, size_t count, setup
         setup_networks_add(list, list_count, e->ssid, strlen(e->ssid), survey_average(e),
                            e->secure);
     }
-}
-
-const char *setup_reason_name(setup_reason_t reason)
-{
-    switch (reason) {
-    case SETUP_REASON_NO_CONNECT:
-        return "no_connect";
-    case SETUP_REASON_AUTH:
-        return "auth";
-    case SETUP_REASON_NONE:
-    default:
-        return "none";
-    }
-}
-
-size_t setup_state_json(setup_reason_t reason, const char *reason_ssid, const setup_network_t *nets,
-                        size_t count, bool scanning, char *out, size_t out_size)
-{
-    json_writer_t w;
-    json_writer_init(&w, out, out_size);
-    json_put(&w, "{\"reason\":\"%s\",\"reason_ssid\":", setup_reason_name(reason));
-    json_put_string(&w, reason_ssid != NULL ? reason_ssid : "", WIFI_SSID_MAX_LEN);
-    json_put(&w, ",\"scanning\":%s,\"networks\":[", scanning ? "true" : "false");
-    for (size_t i = 0; i < count; i++) {
-        json_put(&w, "%s{\"ssid\":", i > 0 ? "," : "");
-        json_put_string(&w, nets[i].ssid, WIFI_SSID_MAX_LEN);
-        json_put(&w, ",\"rssi\":%d,\"secure\":%s}", nets[i].rssi,
-                 nets[i].secure ? "true" : "false");
-    }
-    json_put(&w, "]}");
-    return json_writer_finish(&w);
 }

@@ -8,7 +8,7 @@
 
 #include <stdbool.h>
 
-#include "setup_types.h"
+#include "setup_reason.h"
 
 #define RECOVERY_AFTER_S    300 /* routers need 1-3 min after a power cut */
 #define RECOVERY_AUTH_FAILS 3   /* consecutive authentication failures */

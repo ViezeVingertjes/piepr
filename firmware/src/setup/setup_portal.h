@@ -2,7 +2,7 @@
 
 #include <stdbool.h>
 
-#include "setup_types.h"
+#include "setup_reason.h"
 
 /*
  * WiFi setup portal. Requesting it (BOOT held SETUP_HOLD_S, or no WiFi known)
