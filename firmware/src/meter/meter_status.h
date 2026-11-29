@@ -15,7 +15,7 @@ void meter_status_init(void);
 void meter_status_keep(const uint8_t *telegram, size_t len);
 
 /* A telegram was rejected; `why` is the framer's result for it. */
-void meter_status_reject(p1_frame_result_t why);
+void meter_status_reject(p1_framer_result_t why);
 
 /* The serial line lost bytes or went silent mid-byte. */
 void meter_status_uart_error(void);

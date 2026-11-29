@@ -19,15 +19,15 @@ typedef struct {
 void json_writer_init(json_writer_t *w, char *out, size_t out_size);
 
 /* Adds text as it is, printf style. */
-void json_put(json_writer_t *w, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+void json_writer_put(json_writer_t *w, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 
 /* Adds `s` as a JSON string, quoted and escaped (see json_escape): at most
  * `max_len` bytes of it, fewer when a NUL comes first. */
-void json_put_string(json_writer_t *w, const char *s, size_t max_len);
+void json_writer_put_string(json_writer_t *w, const char *s, size_t max_len);
 
 /* Adds "key": for the next value, with a comma first unless it is the first
  * thing in its object. */
-void json_key(json_writer_t *w, const char *key);
+void json_writer_key(json_writer_t *w, const char *key);
 
 /* The length written; the text is NUL-terminated. 0, with the buffer set to "",
  * when it didn't fit. */

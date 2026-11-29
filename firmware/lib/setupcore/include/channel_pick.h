@@ -15,10 +15,9 @@ typedef struct {
     int8_t rssi;     /* dBm */
 } channel_pick_ap_t;
 
-#define CHANNEL_PICK_FIRST     2
-#define CHANNEL_PICK_LAST      11
-#define CHANNEL_PICK_DEFAULT   6
-#define CHANNEL_PICK_VALID(ch) ((ch) >= CHANNEL_PICK_FIRST && (ch) <= CHANNEL_PICK_LAST)
+#define CHANNEL_PICK_FIRST   2
+#define CHANNEL_PICK_LAST    11
+#define CHANNEL_PICK_DEFAULT 6
 
 /* Returns the candidate with the lowest load, where every AP within +/-4
  * channels (20 MHz overlap) adds (rssi + 100), clamped >= 0. Ties go to the

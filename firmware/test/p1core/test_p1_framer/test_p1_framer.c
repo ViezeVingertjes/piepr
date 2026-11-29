@@ -40,13 +40,13 @@ static size_t make_telegram(const char *body, char *out)
 
 /* Pushes n bytes; returns the last non-NONE result (NONE if none) and
  * fails the test if more than one non-NONE result occurs. */
-static p1_frame_result_t push_all(const char *s, size_t n)
+static p1_framer_result_t push_all(const char *s, size_t n)
 {
-    p1_frame_result_t last = P1_FRAME_NONE;
+    p1_framer_result_t last = P1_FRAMER_NONE;
     int events = 0;
     for (size_t i = 0; i < n; i++) {
-        p1_frame_result_t r = p1_framer_push(&f, (uint8_t)s[i]);
-        if (r != P1_FRAME_NONE) {
+        p1_framer_result_t r = p1_framer_push(&f, (uint8_t)s[i]);
+        if (r != P1_FRAMER_NONE) {
             last = r;
             events++;
         }
@@ -67,7 +67,7 @@ void test_valid_telegram_ok(void)
 {
     char t[256];
     size_t n = make_telegram(BODY, t);
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 
@@ -76,7 +76,7 @@ void test_crc_mismatch_is_error(void)
     char t[256];
     size_t n = make_telegram(BODY, t);
     t[30] ^= 0x01; /* corrupt one body byte after the CRC was computed */
-    TEST_ASSERT_EQUAL(P1_FRAME_CRC_ERROR, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_CRC_ERROR, push_all(t, n));
 }
 
 void test_crc_lowercase_hex_accepted(void)
@@ -93,7 +93,7 @@ void test_crc_lowercase_hex_accepted(void)
         }
     }
     TEST_ASSERT_TRUE_MESSAGE(has_letter, "test body must produce a CRC with a-f");
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 
@@ -104,7 +104,7 @@ void test_crc_non_hex_is_error(void)
     memcpy(t, BODY, n);
     memcpy(t + n, "!12G4\r\n", 7);
     n += 7;
-    TEST_ASSERT_EQUAL(P1_FRAME_CRC_ERROR, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_CRC_ERROR, push_all(t, n));
 }
 
 /* Random bytes, with '/', '!', CR/LF and hex digits injected often so the
@@ -121,9 +121,9 @@ void test_garbage_never_yields_ok(void)
         if ((seed >> 8) % 4 == 0) {
             b = special[(seed >> 24) % sizeof(special)];
         }
-        p1_frame_result_t r = p1_framer_push(&f, b);
-        TEST_ASSERT_NOT_EQUAL(P1_FRAME_OK, r);
-        if (r == P1_FRAME_CRC_ERROR) {
+        p1_framer_result_t r = p1_framer_push(&f, b);
+        TEST_ASSERT_NOT_EQUAL(P1_FRAMER_OK, r);
+        if (r == P1_FRAMER_CRC_ERROR) {
             reached_crc_state = 1;
         }
     }
@@ -137,8 +137,8 @@ void test_leading_partial_telegram_ignored(void)
     /* Second half of a telegram (contains no '/'), as when starting mid-stream. */
     const char *half = t + n / 2;
     TEST_ASSERT_NULL(memchr(half, '/', n - n / 2));
-    TEST_ASSERT_EQUAL(P1_FRAME_NONE, push_all(half, n - n / 2));
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_NONE, push_all(half, n - n / 2));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 
@@ -147,8 +147,8 @@ void test_slash_mid_body_resyncs(void)
     char t[256];
     size_t n = make_telegram(BODY, t);
     const char *junk = "/garbage\r\n1-0:1.8";
-    TEST_ASSERT_EQUAL(P1_FRAME_NONE, push_all(junk, strlen(junk)));
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_NONE, push_all(junk, strlen(junk)));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 
@@ -157,37 +157,37 @@ void test_two_telegrams_back_to_back(void)
     char a[256], b[256];
     size_t na = make_telegram(BODY, a);
     size_t nb = make_telegram("/XYZ5\\other\r\n\r\n0-0:96.14.0(0002)\r\n", b);
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(a, na));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(a, na));
     assert_telegram_equals(a, na);
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(b, nb));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(b, nb));
     assert_telegram_equals(b, nb);
 }
 
 void test_overflow_then_recovers(void)
 {
-    static char big[P1_MAX_TELEGRAM + 101];
+    static char big[P1_FRAMER_MAX_TELEGRAM + 101];
     big[0] = '/';
-    memset(big + 1, 'a', P1_MAX_TELEGRAM + 100);
-    TEST_ASSERT_EQUAL(P1_FRAME_OVERFLOW, push_all(big, P1_MAX_TELEGRAM + 101));
+    memset(big + 1, 'a', P1_FRAMER_MAX_TELEGRAM + 100);
+    TEST_ASSERT_EQUAL(P1_FRAMER_OVERFLOW, push_all(big, P1_FRAMER_MAX_TELEGRAM + 101));
 
     char t[256];
     size_t n = make_telegram(BODY, t);
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 
 void test_max_size_telegram_ok(void)
 {
-    /* Total = body + "!" + 4 hex + "\r\n" = P1_MAX_TELEGRAM exactly. */
-    static char body[P1_MAX_TELEGRAM];
-    static char t[P1_MAX_TELEGRAM + 8];
-    size_t body_len = P1_MAX_TELEGRAM - 7;
+    /* Total = body + "!" + 4 hex + "\r\n" = P1_FRAMER_MAX_TELEGRAM exactly. */
+    static char body[P1_FRAMER_MAX_TELEGRAM];
+    static char t[P1_FRAMER_MAX_TELEGRAM + 8];
+    size_t body_len = P1_FRAMER_MAX_TELEGRAM - 7;
     body[0] = '/';
     memset(body + 1, 'b', body_len - 1);
     body[body_len] = '\0';
     size_t n = make_telegram(body, t);
-    TEST_ASSERT_EQUAL_size_t(P1_MAX_TELEGRAM, n);
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL_size_t(P1_FRAMER_MAX_TELEGRAM, n);
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 
@@ -201,9 +201,9 @@ void test_missing_newline_after_crc_recovers(void)
     memcpy(broken, t, bang + 5);
     memset(broken + bang + 5, 'z', 50);
     size_t bn = bang + 5 + 50;
-    TEST_ASSERT_EQUAL(P1_FRAME_CRC_ERROR, push_all(broken, bn));
+    TEST_ASSERT_EQUAL(P1_FRAMER_CRC_ERROR, push_all(broken, bn));
 
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 
@@ -219,7 +219,7 @@ void test_nul_and_high_bytes_in_body_no_crash(void)
     char t[128];
     size_t n = make_telegram_fmt(body, bl, "%04X", t);
 
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 
@@ -270,7 +270,7 @@ static const char V5[] = "/ISk5\\2MT382-1000\r\n"
 void test_real_dsmr5_telegram_published_crc(void)
 {
     size_t n = strlen(V5);
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(V5, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(V5, n));
     assert_telegram_equals(V5, n);
 }
 
@@ -283,21 +283,21 @@ void test_telegram_over_2048_bytes_accepted(void)
     memset(body + 1, 'c', 2999);
     body[3000] = '\0';
     size_t n = make_telegram(body, t);
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 
 void test_one_byte_over_max_is_overflow(void)
 {
-    static char body[P1_MAX_TELEGRAM];
-    static char t[P1_MAX_TELEGRAM + 16];
-    size_t body_len = P1_MAX_TELEGRAM - 6; /* total = MAX + 1 */
+    static char body[P1_FRAMER_MAX_TELEGRAM];
+    static char t[P1_FRAMER_MAX_TELEGRAM + 16];
+    size_t body_len = P1_FRAMER_MAX_TELEGRAM - 6; /* total = MAX + 1 */
     body[0] = '/';
     memset(body + 1, 'd', body_len - 1);
     body[body_len] = '\0';
     size_t n = make_telegram(body, t);
-    TEST_ASSERT_EQUAL_size_t(P1_MAX_TELEGRAM + 1, n);
-    TEST_ASSERT_EQUAL(P1_FRAME_OVERFLOW, push_all(t, n));
+    TEST_ASSERT_EQUAL_size_t(P1_FRAMER_MAX_TELEGRAM + 1, n);
+    TEST_ASSERT_EQUAL(P1_FRAMER_OVERFLOW, push_all(t, n));
 }
 
 void test_lf_only_line_ending_ok(void)
@@ -306,7 +306,7 @@ void test_lf_only_line_ending_ok(void)
     size_t n = make_telegram(BODY, t);
     t[n - 2] = '\n'; /* "\r\n" -> "\n" */
     n--;
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
 }
 
 void test_double_cr_is_crc_error(void)
@@ -315,7 +315,7 @@ void test_double_cr_is_crc_error(void)
     size_t n = make_telegram(BODY, t);
     memcpy(t + n - 1, "\r\n", 2); /* "...XXXX\r\r\n" */
     n++;
-    TEST_ASSERT_EQUAL(P1_FRAME_CRC_ERROR, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_CRC_ERROR, push_all(t, n));
 }
 
 void test_junk_after_cr_is_crc_error(void)
@@ -323,7 +323,7 @@ void test_junk_after_cr_is_crc_error(void)
     char t[256];
     size_t n = make_telegram(BODY, t);
     t[n - 1] = 'Z'; /* "...XXXX\rZ" */
-    TEST_ASSERT_EQUAL(P1_FRAME_CRC_ERROR, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_CRC_ERROR, push_all(t, n));
 }
 
 void test_short_crc_is_crc_error(void)
@@ -332,7 +332,7 @@ void test_short_crc_is_crc_error(void)
     size_t n = strlen(BODY);
     memcpy(t, BODY, n);
     memcpy(t + n, "!12\r\n", 5);
-    TEST_ASSERT_EQUAL(P1_FRAME_CRC_ERROR, push_all(t, n + 5));
+    TEST_ASSERT_EQUAL(P1_FRAMER_CRC_ERROR, push_all(t, n + 5));
 }
 
 void test_slash_in_crc_resyncs(void)
@@ -340,8 +340,8 @@ void test_slash_in_crc_resyncs(void)
     char t[256];
     size_t n = make_telegram(BODY, t);
     const char *junk = "/x\r\n!12";
-    TEST_ASSERT_EQUAL(P1_FRAME_NONE, push_all(junk, strlen(junk)));
-    TEST_ASSERT_EQUAL(P1_FRAME_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_NONE, push_all(junk, strlen(junk)));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
     assert_telegram_equals(t, n);
 }
 

@@ -11,7 +11,7 @@
 
 #include "p1_status.h"
 
-#define STATUS_TEXT_MAX 32 /* characters of `firmware` and of `board` that are used */
+#define STATUS_JSON_TEXT_MAX 32 /* characters of `firmware` and of `board` that are used */
 
 typedef struct {
     const char *firmware; /* version, e.g. "1.4.0" */
@@ -21,7 +21,7 @@ typedef struct {
     int rssi;                      /* dBm */
     uint32_t readers, readers_max; /* connected on the telegram port, of how many */
     p1_status_t p1;
-} status_t;
+} status_json_input_t;
 
 /* Fits any status. */
 #define STATUS_JSON_MAX 1536
@@ -50,4 +50,4 @@ typedef struct {
  * and three phases, are always there.
  * Returns the length, or 0 (with `out` = "") when it doesn't fit `out_size`.
  */
-size_t status_json(const status_t *s, char *out, size_t out_size);
+size_t status_json(const status_json_input_t *s, char *out, size_t out_size);

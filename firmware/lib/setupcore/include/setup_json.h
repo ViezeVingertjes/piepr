@@ -17,7 +17,7 @@
 #define SETUP_JSON_NETWORK "{\"ssid\":\"\",\"rssi\":-128,\"secure\":false},"
 #define SETUP_JSON_MAX                                                                             \
     (sizeof(SETUP_JSON_FIXED) + JSON_ESCAPE_MAX(WIFI_SSID_MAX_LEN) +                               \
-     SETUP_SCAN_LIST_MAX * (sizeof(SETUP_JSON_NETWORK) + JSON_ESCAPE_MAX(WIFI_SSID_MAX_LEN)))
+     SETUP_NETWORKS_MAX * (sizeof(SETUP_JSON_NETWORK) + JSON_ESCAPE_MAX(WIFI_SSID_MAX_LEN)))
 
 /* Writes {"reason":"none|no_connect|auth","reason_ssid":"…","scanning":false,"networks":[{"ssid":
  * "…","rssi":-60,"secure":true},…]} to `out`, NUL-terminated. `reason_ssid`

@@ -36,7 +36,7 @@ static const char *TAG = LOG_TAG_P1;
 
 static QueueHandle_t s_uart_queue;
 static p1_framer_t s_framer; /* 4 KB: static, not on the task stack */
-static const p1_telegram_sink_t *s_sinks;
+static const p1_reader_sink_t *s_sinks;
 static size_t s_sink_count;
 static p1_counts_t s_logged; /* the counts at the last log line: it shows the difference */
 static bool s_receiving;     /* cleared when a minute passes without a valid telegram */
@@ -58,12 +58,12 @@ static void deliver(const uint8_t *telegram, size_t len)
 static void feed_bytes(const uint8_t *data, size_t n)
 {
     for (size_t i = 0; i < n; i++) {
-        p1_frame_result_t result = p1_framer_push(&s_framer, data[i]);
-        if (result == P1_FRAME_OK) {
+        p1_framer_result_t result = p1_framer_push(&s_framer, data[i]);
+        if (result == P1_FRAMER_OK) {
             size_t len;
             const uint8_t *telegram = p1_framer_telegram(&s_framer, &len);
             deliver(telegram, len);
-        } else if (result != P1_FRAME_NONE) {
+        } else if (result != P1_FRAMER_NONE) {
             meter_status_reject(result);
         }
     }
@@ -143,7 +143,7 @@ static void reader_task(void *arg)
     }
 }
 
-void p1_reader_start(const p1_telegram_sink_t *sinks, size_t count)
+void p1_reader_start(const p1_reader_sink_t *sinks, size_t count)
 {
     s_sinks = sinks;
     s_sink_count = count;

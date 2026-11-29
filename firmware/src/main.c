@@ -55,7 +55,7 @@ static void log_heartbeat(void)
         snprintf(rssi_txt, sizeof(rssi_txt), "%d dBm", rssi);
     }
     ESP_LOGI(TAG,
-             "fw %s, uptime %llds, clients %d/%d, heap free %u (min %u, largest block %u), "
+             "fw %s, uptime %llds, clients %u/%d, heap free %u (min %u, largest block %u), "
              "rssi %s",
              FW_VERSION, esp_timer_get_time() / US_PER_S, tcp_server_client_count(),
              TCP_MAX_CLIENTS, (unsigned)esp_get_free_heap_size(),
@@ -94,7 +94,7 @@ static void supervise(const char *recovery_ssid)
 
         const supervisor_input_t now = {
             .wifi_connected = station_connected(),
-            .clients = (unsigned)tcp_server_client_count(),
+            .clients = tcp_server_client_count(),
             .largest_free_block = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
         };
         switch (supervisor_step(&state, &now, SUPERVISOR_PERIOD_S)) {
@@ -187,7 +187,7 @@ static void flicker_led(const uint8_t *telegram, size_t len)
 
 /* Who gets each valid telegram, in this order: the programs on the telegram
  * port first, so nothing else can hold a telegram up. */
-static const p1_telegram_sink_t TELEGRAM_SINKS[] = { tcp_server_broadcast, flicker_led };
+static const p1_reader_sink_t TELEGRAM_SINKS[] = { tcp_server_broadcast, flicker_led };
 
 void app_main(void)
 {

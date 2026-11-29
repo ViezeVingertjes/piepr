@@ -6,7 +6,7 @@
 void setUp(void) {}
 void tearDown(void) {}
 
-static setup_network_t list[SETUP_SCAN_LIST_MAX];
+static setup_network_t list[SETUP_NETWORKS_MAX];
 static size_t count;
 static char json[SETUP_JSON_MAX];
 
@@ -60,16 +60,16 @@ void test_json_escapes_ssid(void)
 
 void test_json_worst_case_fits(void)
 {
-    static setup_network_t worst[SETUP_SCAN_LIST_MAX];
+    static setup_network_t worst[SETUP_NETWORKS_MAX];
     char ssid[WIFI_SSID_MAX_LEN + 1];
     memset(ssid, 0x01, WIFI_SSID_MAX_LEN);
     ssid[WIFI_SSID_MAX_LEN] = '\0';
-    for (int i = 0; i < SETUP_SCAN_LIST_MAX; i++) {
+    for (int i = 0; i < SETUP_NETWORKS_MAX; i++) {
         memcpy(worst[i].ssid, ssid, sizeof(ssid));
         worst[i].rssi = -128;
         worst[i].secure = false;
     }
-    size_t n = setup_json(SETUP_REASON_NO_CONNECT, ssid, worst, SETUP_SCAN_LIST_MAX, false, json,
+    size_t n = setup_json(SETUP_REASON_NO_CONNECT, ssid, worst, SETUP_NETWORKS_MAX, false, json,
                           sizeof(json));
     TEST_ASSERT_TRUE(n > 0 && n < SETUP_JSON_MAX);
 }

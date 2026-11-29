@@ -46,7 +46,7 @@ typedef struct {
     setup_reason_t reason; /* why setup started, and for which network */
     const char *reason_ssid;
     char url[32];
-    setup_network_t networks[SETUP_SCAN_LIST_MAX];
+    setup_network_t networks[SETUP_NETWORKS_MAX];
     size_t network_count;
     atomic_bool scanning;
 } portal_t;
@@ -205,7 +205,7 @@ void setup_portal_run(bool has_wifi, setup_reason_t reason, const char *reason_s
      * Otherwise return to normal mode after the window, counted from the last
      * activity; shorter after recovery, so the saved network is retried soon. */
     int64_t window_us =
-        (reason != SETUP_REASON_NONE ? RECOVERY_SETUP_WINDOW_S : SETUP_TIMEOUT_S) * US_PER_S;
+        (reason != SETUP_REASON_NONE ? SETUP_TIMEOUT_AFTER_RECOVERY_S : SETUP_TIMEOUT_S) * US_PER_S;
     atomic_store(&s_last_activity_us, esp_timer_get_time());
     while (!has_wifi || esp_timer_get_time() - atomic_load(&s_last_activity_us) < window_us) {
         vTaskDelay(pdMS_TO_TICKS(TIMEOUT_CHECK_MS));

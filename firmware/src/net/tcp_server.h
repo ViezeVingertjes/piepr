@@ -10,4 +10,5 @@ void tcp_server_start(void);
  * A client that cannot take the whole buffer at once is dropped. */
 void tcp_server_broadcast(const uint8_t *data, size_t len);
 
-int tcp_server_client_count(void);
+/* Clients that still receive telegrams. */
+unsigned tcp_server_client_count(void);

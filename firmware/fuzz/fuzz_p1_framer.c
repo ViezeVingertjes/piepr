@@ -12,7 +12,7 @@
 /* Independent check of an emitted telegram: '/' ... '!' XXXX [\r] \n with a matching CRC. */
 static void check_telegram(const uint8_t *t, size_t len)
 {
-    assert(len >= 7 && len <= P1_MAX_TELEGRAM);
+    assert(len >= 7 && len <= P1_FRAMER_MAX_TELEGRAM);
     assert(t[0] == '/');
     assert(t[len - 1] == '\n');
     size_t bang = len - (t[len - 2] == '\r' ? 7 : 6);
@@ -32,7 +32,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     static p1_framer_t f; /* 4 KB: not on the stack */
     p1_framer_init(&f);
     for (size_t i = 0; i < size; i++) {
-        if (p1_framer_push(&f, data[i]) == P1_FRAME_OK) {
+        if (p1_framer_push(&f, data[i]) == P1_FRAMER_OK) {
             size_t len;
             const uint8_t *t = p1_framer_telegram(&f, &len);
             check_telegram(t, len);

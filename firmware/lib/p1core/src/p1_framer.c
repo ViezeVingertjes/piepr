@@ -32,33 +32,33 @@ void p1_framer_init(p1_framer_t *f)
 
 static bool append(p1_framer_t *f, uint8_t byte)
 {
-    if (f->len >= P1_MAX_TELEGRAM) {
+    if (f->len >= P1_FRAMER_MAX_TELEGRAM) {
         return false;
     }
     f->buf[f->len++] = byte;
     return true;
 }
 
-static p1_frame_result_t fail(p1_framer_t *f, p1_frame_result_t why)
+static p1_framer_result_t fail(p1_framer_t *f, p1_framer_result_t why)
 {
     f->state = STATE_WAIT_START;
     f->len = 0;
     return why;
 }
 
-p1_frame_result_t p1_framer_push(p1_framer_t *f, uint8_t byte)
+p1_framer_result_t p1_framer_push(p1_framer_t *f, uint8_t byte)
 {
     if (byte == '/') {
         f->len = 0;
         f->buf[f->len++] = byte;
         f->state = STATE_BODY;
-        return P1_FRAME_NONE;
+        return P1_FRAMER_NONE;
     }
     if (f->state == STATE_WAIT_START) {
-        return P1_FRAME_NONE;
+        return P1_FRAMER_NONE;
     }
     if (!append(f, byte)) {
-        return fail(f, P1_FRAME_OVERFLOW);
+        return fail(f, P1_FRAMER_OVERFLOW);
     }
 
     switch (f->state) {
@@ -69,36 +69,36 @@ p1_frame_result_t p1_framer_push(p1_framer_t *f, uint8_t byte)
             f->crc_value = 0;
             f->state = STATE_CRC;
         }
-        return P1_FRAME_NONE;
+        return P1_FRAMER_NONE;
 
     case STATE_CRC: {
         int v = ascii_hex_value(byte);
         if (v < 0) {
-            return fail(f, P1_FRAME_CRC_ERROR);
+            return fail(f, P1_FRAMER_CRC_ERROR);
         }
         f->crc_value = (uint16_t)((f->crc_value << 4) | (uint16_t)v);
         if (++f->crc_digits == CRC_DIGITS) {
             f->state = STATE_EOL;
         }
-        return P1_FRAME_NONE;
+        return P1_FRAMER_NONE;
     }
 
     case STATE_EOL:
         /* At most one '\r' (the byte before it is then the last CRC digit). */
         if (byte == '\r' && f->buf[f->len - 2] != '\r') {
-            return P1_FRAME_NONE;
+            return P1_FRAMER_NONE;
         }
         if (byte != '\n') {
-            return fail(f, P1_FRAME_CRC_ERROR);
+            return fail(f, P1_FRAMER_CRC_ERROR);
         }
         if (crc16_arc(f->buf, f->crc_end) != f->crc_value) {
-            return fail(f, P1_FRAME_CRC_ERROR);
+            return fail(f, P1_FRAMER_CRC_ERROR);
         }
         f->state = STATE_WAIT_START;
-        return P1_FRAME_OK; /* buf/len stay valid until the next push */
+        return P1_FRAMER_OK; /* buf/len stay valid until the next push */
 
     default:
-        return fail(f, P1_FRAME_NONE);
+        return fail(f, P1_FRAMER_NONE);
     }
 }
 

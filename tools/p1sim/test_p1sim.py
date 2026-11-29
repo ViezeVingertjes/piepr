@@ -96,7 +96,7 @@ class P1Sim(unittest.TestCase):
         self.assertEqual(len(server.readers), 1)
 
     def test_fits_the_firmware_buffer(self):
-        limit = firmware_constant("lib/p1core/include/p1_framer.h", "P1_MAX_TELEGRAM")
+        limit = firmware_constant("lib/p1core/include/p1_framer.h", "P1_FRAMER_MAX_TELEGRAM")
         self.assertLess(len(p1sim.telegram(5, 0)), limit)
 
     def test_serves_on_the_port_piepr_uses(self):

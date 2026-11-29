@@ -87,7 +87,7 @@ static bool is_language(const char *s, const char *end, const char *lang)
     return s == end || *s == '-';
 }
 
-bool lang_prefers_dutch(const char *accept_language, size_t len)
+bool lang_pick_prefers_dutch(const char *accept_language, size_t len)
 {
     if (accept_language == NULL || len == 0) {
         return false;
@@ -117,12 +117,12 @@ bool lang_prefers_dutch(const char *accept_language, size_t len)
     return best_is_dutch && best > 0;
 }
 
-lang_choice_t lang_from_query(const char *query, size_t len)
+lang_pick_t lang_pick_from_query(const char *query, size_t len)
 {
     static const char KEY[] = "lang=";
     const size_t key_len = sizeof(KEY) - 1;
     if (query == NULL) {
-        return LANG_UNSET;
+        return LANG_PICK_UNSET;
     }
     const char *end = query + len;
     for (const char *param = query; param < end;) {
@@ -131,14 +131,14 @@ lang_choice_t lang_from_query(const char *query, size_t len)
         if (param_len >= key_len && memcmp(param, KEY, key_len) == 0) {
             /* The first "lang=" decides, also when it names another language. */
             if (param_len == key_len + 2 && memcmp(param + key_len, "nl", 2) == 0) {
-                return LANG_DUTCH;
+                return LANG_PICK_DUTCH;
             }
             if (param_len == key_len + 2 && memcmp(param + key_len, "en", 2) == 0) {
-                return LANG_ENGLISH;
+                return LANG_PICK_ENGLISH;
             }
-            return LANG_UNSET;
+            return LANG_PICK_UNSET;
         }
         param = param_end < end ? param_end + 1 : end;
     }
-    return LANG_UNSET;
+    return LANG_PICK_UNSET;
 }

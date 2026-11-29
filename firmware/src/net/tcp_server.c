@@ -283,10 +283,10 @@ void tcp_server_broadcast(const uint8_t *data, size_t len)
     xSemaphoreGive(s_lock);
 }
 
-int tcp_server_client_count(void)
+unsigned tcp_server_client_count(void)
 {
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    int n = (int)client_table_active(&s_table);
+    unsigned n = (unsigned)client_table_active(&s_table);
     xSemaphoreGive(s_lock);
     return n;
 }

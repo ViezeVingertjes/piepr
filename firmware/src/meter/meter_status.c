@@ -39,10 +39,10 @@ void meter_status_keep(const uint8_t *telegram, size_t len)
     xSemaphoreGive(s_lock);
 }
 
-void meter_status_reject(p1_frame_result_t why)
+void meter_status_reject(p1_framer_result_t why)
 {
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    if (why == P1_FRAME_OVERFLOW) {
+    if (why == P1_FRAMER_OVERFLOW) {
         s_status.counts.overflows++;
     } else {
         s_status.counts.crc_errors++;

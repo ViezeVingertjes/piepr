@@ -9,12 +9,12 @@ void tearDown(void) {}
 
 static bool dutch(const char *header)
 {
-    return lang_prefers_dutch(header, strlen(header));
+    return lang_pick_prefers_dutch(header, strlen(header));
 }
 
 void test_no_header_is_english(void)
 {
-    TEST_ASSERT_FALSE(lang_prefers_dutch(NULL, 0));
+    TEST_ASSERT_FALSE(lang_pick_prefers_dutch(NULL, 0));
     TEST_ASSERT_FALSE(dutch(""));
 }
 
@@ -82,53 +82,53 @@ void test_cut_off_header(void)
 {
     /* The portal reads the header into a fixed buffer: the tail may be missing. */
     const char *header = "nl-NL,nl;q=0.9,en-US;q=0.8";
-    TEST_ASSERT_TRUE(lang_prefers_dutch(header, 5));
-    TEST_ASSERT_TRUE(lang_prefers_dutch(header, 12));
-    TEST_ASSERT_FALSE(lang_prefers_dutch("en-US,nl;q=0.9", 9));
+    TEST_ASSERT_TRUE(lang_pick_prefers_dutch(header, 5));
+    TEST_ASSERT_TRUE(lang_pick_prefers_dutch(header, 12));
+    TEST_ASSERT_FALSE(lang_pick_prefers_dutch("en-US,nl;q=0.9", 9));
 }
 
 void test_length_is_respected(void)
 {
-    TEST_ASSERT_FALSE(lang_prefers_dutch("en,nl-NL", 2));
-    TEST_ASSERT_FALSE(lang_prefers_dutch("nl", 0));
+    TEST_ASSERT_FALSE(lang_pick_prefers_dutch("en,nl-NL", 2));
+    TEST_ASSERT_FALSE(lang_pick_prefers_dutch("nl", 0));
 }
 
-static lang_choice_t asked(const char *query)
+static lang_pick_t asked(const char *query)
 {
-    return lang_from_query(query, strlen(query));
+    return lang_pick_from_query(query, strlen(query));
 }
 
 void test_query_names_the_language(void)
 {
-    TEST_ASSERT_EQUAL(LANG_DUTCH, asked("lang=nl"));
-    TEST_ASSERT_EQUAL(LANG_ENGLISH, asked("lang=en"));
-    TEST_ASSERT_EQUAL(LANG_DUTCH, asked("a=1&lang=nl"));
-    TEST_ASSERT_EQUAL(LANG_ENGLISH, asked("lang=en&b=2"));
+    TEST_ASSERT_EQUAL(LANG_PICK_DUTCH, asked("lang=nl"));
+    TEST_ASSERT_EQUAL(LANG_PICK_ENGLISH, asked("lang=en"));
+    TEST_ASSERT_EQUAL(LANG_PICK_DUTCH, asked("a=1&lang=nl"));
+    TEST_ASSERT_EQUAL(LANG_PICK_ENGLISH, asked("lang=en&b=2"));
 }
 
 void test_query_without_a_known_language(void)
 {
-    TEST_ASSERT_EQUAL(LANG_UNSET, lang_from_query(NULL, 0));
-    TEST_ASSERT_EQUAL(LANG_UNSET, asked(""));
-    TEST_ASSERT_EQUAL(LANG_UNSET, asked("lang="));
-    TEST_ASSERT_EQUAL(LANG_UNSET, asked("lang=fr"));
-    TEST_ASSERT_EQUAL(LANG_UNSET, asked("lang=nlx"));
-    TEST_ASSERT_EQUAL(LANG_UNSET, asked("lang=NL"));
-    TEST_ASSERT_EQUAL(LANG_UNSET, asked("xlang=nl"));
-    TEST_ASSERT_EQUAL(LANG_UNSET, asked("language=nl"));
-    TEST_ASSERT_EQUAL(LANG_UNSET, asked("nl"));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, lang_pick_from_query(NULL, 0));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, asked(""));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, asked("lang="));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, asked("lang=fr"));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, asked("lang=nlx"));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, asked("lang=NL"));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, asked("xlang=nl"));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, asked("language=nl"));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, asked("nl"));
 }
 
 void test_query_first_one_counts(void)
 {
-    TEST_ASSERT_EQUAL(LANG_DUTCH, asked("lang=nl&lang=en"));
-    TEST_ASSERT_EQUAL(LANG_UNSET, asked("lang=fr&lang=nl"));
+    TEST_ASSERT_EQUAL(LANG_PICK_DUTCH, asked("lang=nl&lang=en"));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, asked("lang=fr&lang=nl"));
 }
 
 void test_query_length_is_respected(void)
 {
-    TEST_ASSERT_EQUAL(LANG_UNSET, lang_from_query("lang=nl", 6));
-    TEST_ASSERT_EQUAL(LANG_DUTCH, lang_from_query("lang=nl&lang=en", 7));
+    TEST_ASSERT_EQUAL(LANG_PICK_UNSET, lang_pick_from_query("lang=nl", 6));
+    TEST_ASSERT_EQUAL(LANG_PICK_DUTCH, lang_pick_from_query("lang=nl&lang=en", 7));
 }
 
 int main(void)

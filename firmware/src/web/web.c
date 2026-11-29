@@ -25,9 +25,9 @@ static bool wants_dutch(httpd_req_t *req)
 {
     char query[LANG_QUERY_MAX] = { 0 };
     if (httpd_req_get_url_query_str(req, query, sizeof(query)) == ESP_OK) {
-        lang_choice_t chosen = lang_from_query(query, strnlen(query, sizeof(query)));
-        if (chosen != LANG_UNSET) {
-            return chosen == LANG_DUTCH;
+        lang_pick_t chosen = lang_pick_from_query(query, strnlen(query, sizeof(query)));
+        if (chosen != LANG_PICK_UNSET) {
+            return chosen == LANG_PICK_DUTCH;
         }
     }
     char header[ACCEPT_LANGUAGE_MAX] = { 0 };
@@ -35,7 +35,7 @@ static bool wants_dutch(httpd_req_t *req)
     if (err != ESP_OK && err != ESP_ERR_HTTPD_RESULT_TRUNC) {
         return false;
     }
-    return lang_prefers_dutch(header, strnlen(header, sizeof(header)));
+    return lang_pick_prefers_dutch(header, strnlen(header, sizeof(header)));
 }
 
 esp_err_t web_send_page(httpd_req_t *req, const char *status, const web_page_t *page)

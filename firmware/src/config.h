@@ -32,11 +32,11 @@
 #define HEARTBEAT_PERIOD_S (5 * 60)
 
 /* WiFi setup portal */
-#define SETUP_HOLD_S            5 /* holding BOARD_SETUP_BUTTON_GPIO, where the board has one */
-#define SETUP_AP_SSID           "Piepr-Setup"
-#define SETUP_AP_MAX_STATIONS   2
-#define SETUP_TIMEOUT_S         600
-#define RECOVERY_SETUP_WINDOW_S 300 /* setup window after automatic recovery */
+#define SETUP_HOLD_S          5 /* holding BOARD_SETUP_BUTTON_GPIO, where the board has one */
+#define SETUP_AP_SSID         "Piepr-Setup"
+#define SETUP_AP_MAX_STATIONS 2
+#define SETUP_TIMEOUT_S       600
+#define SETUP_TIMEOUT_AFTER_RECOVERY_S 300 /* setup window after automatic recovery */
 
 /* Log tags, one per module. main.c shows these at INFO and keeps ESP-IDF's own
  * components to warnings and errors. */

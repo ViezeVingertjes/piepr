@@ -7,7 +7,7 @@
 void setUp(void) {}
 void tearDown(void) {}
 
-static setup_network_t list[SETUP_SCAN_LIST_MAX];
+static setup_network_t list[SETUP_NETWORKS_MAX];
 static size_t count;
 
 static void add(const char *ssid, int8_t rssi, bool secure)
@@ -26,7 +26,7 @@ static const char *net_name(int i)
 static void fill_list(void)
 {
     count = 0;
-    for (int i = 0; i < SETUP_SCAN_LIST_MAX; i++) {
+    for (int i = 0; i < SETUP_NETWORKS_MAX; i++) {
         add(net_name(i), (int8_t)(-40 - i), true);
     }
 }
@@ -75,8 +75,8 @@ void test_add_ignores_hidden(void)
 void test_add_min_rssi_boundary(void)
 {
     count = 0;
-    add("weak", SETUP_SCAN_MIN_RSSI - 1, true);
-    add("edge", SETUP_SCAN_MIN_RSSI, true);
+    add("weak", SETUP_NETWORKS_MIN_RSSI - 1, true);
+    add("edge", SETUP_NETWORKS_MIN_RSSI, true);
     TEST_ASSERT_EQUAL_size_t(1, count);
     TEST_ASSERT_EQUAL_STRING("edge", list[0].ssid);
 }
@@ -110,17 +110,17 @@ void test_add_full_evicts_weakest(void)
 {
     fill_list();
     add("strong", -30, true);
-    TEST_ASSERT_EQUAL_size_t(SETUP_SCAN_LIST_MAX, count);
+    TEST_ASSERT_EQUAL_size_t(SETUP_NETWORKS_MAX, count);
     TEST_ASSERT_EQUAL_STRING("strong", list[0].ssid);
-    TEST_ASSERT_EQUAL_STRING(net_name(SETUP_SCAN_LIST_MAX - 2), list[SETUP_SCAN_LIST_MAX - 1].ssid);
+    TEST_ASSERT_EQUAL_STRING(net_name(SETUP_NETWORKS_MAX - 2), list[SETUP_NETWORKS_MAX - 1].ssid);
 }
 
 void test_add_full_drops_weaker(void)
 {
     fill_list();
     add("weak", -90, true);
-    TEST_ASSERT_EQUAL_size_t(SETUP_SCAN_LIST_MAX, count);
-    TEST_ASSERT_EQUAL_STRING(net_name(SETUP_SCAN_LIST_MAX - 1), list[SETUP_SCAN_LIST_MAX - 1].ssid);
+    TEST_ASSERT_EQUAL_size_t(SETUP_NETWORKS_MAX, count);
+    TEST_ASSERT_EQUAL_STRING(net_name(SETUP_NETWORKS_MAX - 1), list[SETUP_NETWORKS_MAX - 1].ssid);
 }
 
 #define SURVEY_MAX 4
@@ -233,8 +233,8 @@ void test_survey_secure_if_any_access_point_is(void)
 void test_survey_average_rounds_down(void)
 {
     surveyed = 0;
-    reading(0, "edge", SETUP_SCAN_MIN_RSSI);
-    reading(1, "edge", SETUP_SCAN_MIN_RSSI - 1); /* mean is half a dB below the limit */
+    reading(0, "edge", SETUP_NETWORKS_MIN_RSSI);
+    reading(1, "edge", SETUP_NETWORKS_MIN_RSSI - 1); /* mean is half a dB below the limit */
     survey_result();
     TEST_ASSERT_EQUAL_size_t(0, count);
 }
@@ -252,8 +252,8 @@ void test_survey_ignores_invalid_names(void)
 void test_survey_min_rssi_applies_to_average(void)
 {
     surveyed = 0;
-    reading(0, "flaky", SETUP_SCAN_MIN_RSSI + 5);
-    reading(1, "flaky", SETUP_SCAN_MIN_RSSI - 15);
+    reading(0, "flaky", SETUP_NETWORKS_MIN_RSSI + 5);
+    reading(1, "flaky", SETUP_NETWORKS_MIN_RSSI - 15);
     survey_result();
     TEST_ASSERT_EQUAL_size_t(0, count);
 }

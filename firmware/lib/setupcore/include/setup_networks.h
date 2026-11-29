@@ -14,8 +14,8 @@
 
 /* Networks offered on the setup page: the strongest few that are usable. A
  * weaker or hidden network can still be typed in by name. */
-#define SETUP_SCAN_LIST_MAX 10
-#define SETUP_SCAN_MIN_RSSI (-80) /* dBm; weaker links don't stay connected reliably */
+#define SETUP_NETWORKS_MAX      10
+#define SETUP_NETWORKS_MIN_RSSI (-80) /* dBm; weaker links don't stay connected reliably */
 
 typedef struct {
     char ssid[WIFI_SSID_MAX_LEN + 1];
@@ -23,8 +23,8 @@ typedef struct {
     bool secure;
 } setup_network_t;
 
-/* Adds one scan result to `list` (`*count` entries, at most SETUP_SCAN_LIST_MAX),
- * kept sorted strongest first. Networks weaker than SETUP_SCAN_MIN_RSSI, and
+/* Adds one scan result to `list` (`*count` entries, at most SETUP_NETWORKS_MAX),
+ * kept sorted strongest first. Networks weaker than SETUP_NETWORKS_MIN_RSSI, and
  * hidden (empty), over-long and non-UTF-8 SSIDs (which the page can't show or
  * post back unchanged) are ignored;
  * a name already listed keeps only its strongest entry; on a full list the

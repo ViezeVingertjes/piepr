@@ -11,7 +11,7 @@ void json_writer_init(json_writer_t *w, char *out, size_t out_size)
     *w = (json_writer_t){ .buf = out, .size = out_size, .overflow = out_size == 0 };
 }
 
-void json_put(json_writer_t *w, const char *fmt, ...)
+void json_writer_put(json_writer_t *w, const char *fmt, ...)
 {
     if (w->overflow) {
         return;
@@ -27,23 +27,23 @@ void json_put(json_writer_t *w, const char *fmt, ...)
     }
 }
 
-void json_put_string(json_writer_t *w, const char *s, size_t max_len)
+void json_writer_put_string(json_writer_t *w, const char *s, size_t max_len)
 {
     const char *nul = memchr(s, '\0', max_len);
     size_t len = nul != NULL ? (size_t)(nul - s) : max_len;
-    json_put(w, "\"");
+    json_writer_put(w, "\"");
     if (w->overflow || !json_escape(s, len, &w->buf[w->len], w->size - w->len)) {
         w->overflow = true;
         return;
     }
     w->len += strlen(&w->buf[w->len]);
-    json_put(w, "\"");
+    json_writer_put(w, "\"");
 }
 
-void json_key(json_writer_t *w, const char *key)
+void json_writer_key(json_writer_t *w, const char *key)
 {
     bool first = w->len == 0 || w->buf[w->len - 1] == '{';
-    json_put(w, "%s\"%s\":", first ? "" : ",", key);
+    json_writer_put(w, "%s\"%s\":", first ? "" : ",", key);
 }
 
 size_t json_writer_finish(json_writer_t *w)

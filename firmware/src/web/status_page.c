@@ -32,11 +32,11 @@ static esp_err_t handle_page(httpd_req_t *req)
 
 static esp_err_t handle_status(httpd_req_t *req)
 {
-    status_t status = {
+    status_json_input_t status = {
         .firmware = FW_VERSION,
         .board = BOARD_NAME,
         .uptime_s = (uint32_t)(esp_timer_get_time() / US_PER_S),
-        .readers = (unsigned)tcp_server_client_count(),
+        .readers = tcp_server_client_count(),
         .readers_max = TCP_MAX_CLIENTS,
     };
     status.has_rssi = station_rssi(&status.rssi);

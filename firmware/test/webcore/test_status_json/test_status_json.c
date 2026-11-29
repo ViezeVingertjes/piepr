@@ -15,18 +15,18 @@ static p1_num_t num(uint32_t value)
 }
 
 /* A device that never saw a telegram and has no WiFi signal to report. */
-static status_t fresh(void)
+static status_json_input_t fresh(void)
 {
-    status_t s = {
+    status_json_input_t s = {
         .firmware = "1.4.0", .board = "ESP32-C3 SuperMini", .uptime_s = 42, .readers_max = 5
     };
     return s;
 }
 
 /* A three-phase DSMR 5 meter with gas, read by two readers. */
-static status_t full(void)
+static status_json_input_t full(void)
 {
-    status_t s = fresh();
+    status_json_input_t s = fresh();
     s.uptime_s = 86400;
     s.has_rssi = true;
     s.rssi = -61;
@@ -61,7 +61,7 @@ static status_t full(void)
 
 void test_full_status(void)
 {
-    status_t s = full();
+    status_json_input_t s = full();
     size_t n = status_json(&s, json, sizeof(json));
     TEST_ASSERT_EQUAL_STRING(
         "{\"firmware\":\"1.4.0\",\"board\":\"ESP32-C3 SuperMini\",\"uptime_s\":86400,"
@@ -85,7 +85,7 @@ void test_full_status(void)
 
 void test_nothing_seen_yet(void)
 {
-    status_t s = fresh();
+    status_json_input_t s = fresh();
     s.p1.counts.crc_errors = 7;
     s.p1.rejected = true;
     s.p1.rejected_age_ms = 500;
@@ -103,7 +103,7 @@ void test_nothing_seen_yet(void)
 /* Until a telegram was seen, whatever the values hold is not shown. */
 void test_values_are_ignored_until_a_telegram_was_seen(void)
 {
-    status_t s = full();
+    status_json_input_t s = full();
     s.p1.seen = false;
     status_json(&s, json, sizeof(json));
     TEST_ASSERT_NOT_NULL(strstr(json, "\"meter\":{\"phases\":[{},{},{}]}}"));
@@ -112,7 +112,7 @@ void test_values_are_ignored_until_a_telegram_was_seen(void)
 
 void test_no_rejected_telegram_no_time_for_it(void)
 {
-    status_t s = full();
+    status_json_input_t s = full();
     s.p1.rejected = false;
     status_json(&s, json, sizeof(json));
     TEST_ASSERT_NOT_NULL(strstr(json, "\"last_ok_ms\":640},"));
@@ -120,7 +120,7 @@ void test_no_rejected_telegram_no_time_for_it(void)
 
 void test_a_value_the_meter_does_not_send_is_left_out(void)
 {
-    status_t s = full();
+    status_json_input_t s = full();
     p1_values_t *v = &s.p1.values;
     v->version.present = false; /* a Belgian meter: no version, one phase, no gas */
     v->gas_l.present = false;
@@ -142,7 +142,7 @@ void test_a_value_the_meter_does_not_send_is_left_out(void)
 
 void test_summer_time_is_two_hours_ahead(void)
 {
-    status_t s = full();
+    status_json_input_t s = full();
     s.p1.values.time = (p1_time_t){ 26, 7, 1, 9, 5, 0, true, true };
     status_json(&s, json, sizeof(json));
     TEST_ASSERT_NOT_NULL(strstr(json, "\"time\":\"2026-07-01T09:05:00+02:00\""));
@@ -150,7 +150,7 @@ void test_summer_time_is_two_hours_ahead(void)
 
 void test_text_is_escaped(void)
 {
-    status_t s = full();
+    status_json_input_t s = full();
     s.firmware = "1.4.0-\"dirty\"";
     strcpy(s.p1.meter, "a\"b\x01");
     status_json(&s, json, sizeof(json));
@@ -160,7 +160,7 @@ void test_text_is_escaped(void)
 
 void test_long_text_is_cut(void)
 {
-    status_t s = full();
+    status_json_input_t s = full();
     s.board = "0123456789012345678901234567890123456789";
     status_json(&s, json, sizeof(json));
     TEST_ASSERT_NOT_NULL(strstr(json, "\"board\":\"01234567890123456789012345678901\","));
@@ -190,17 +190,17 @@ static size_t all_nums(p1_values_t *v, p1_num_t **out)
 #define NUMS_MAX 32
 
 /* Every number at its largest and every character needing six to write. */
-static status_t worst(void)
+static status_json_input_t worst(void)
 {
-    static char text[STATUS_TEXT_MAX + 1];
-    memset(text, 0x01, STATUS_TEXT_MAX);
-    status_t s = { .firmware = text,
-                   .board = text,
-                   .uptime_s = UINT32_MAX,
-                   .has_rssi = true,
-                   .rssi = INT32_MIN,
-                   .readers = UINT32_MAX,
-                   .readers_max = UINT32_MAX };
+    static char text[STATUS_JSON_TEXT_MAX + 1];
+    memset(text, 0x01, STATUS_JSON_TEXT_MAX);
+    status_json_input_t s = { .firmware = text,
+                              .board = text,
+                              .uptime_s = UINT32_MAX,
+                              .has_rssi = true,
+                              .rssi = INT32_MIN,
+                              .readers = UINT32_MAX,
+                              .readers_max = UINT32_MAX };
     s.p1 = (p1_status_t){ .counts = { UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX },
                           .seen = true,
                           .age_ms = UINT32_MAX,
@@ -220,7 +220,7 @@ static status_t worst(void)
 
 void test_the_worst_case_fits(void)
 {
-    status_t s = worst();
+    status_json_input_t s = worst();
     size_t n = status_json(&s, json, sizeof(json));
     TEST_ASSERT_GREATER_THAN_size_t(0, n);
     TEST_ASSERT_EQUAL_size_t(strlen(json), n);
@@ -230,7 +230,7 @@ void test_the_worst_case_fits(void)
 
 void test_a_buffer_that_is_too_small_gives_nothing(void)
 {
-    status_t s = full();
+    status_json_input_t s = full();
     size_t needed = status_json(&s, json, sizeof(json));
     char small[STATUS_JSON_MAX];
     memset(small, 'x', sizeof(small));

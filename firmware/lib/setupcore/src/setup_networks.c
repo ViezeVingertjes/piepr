@@ -13,7 +13,7 @@ static bool ssid_usable(const char *ssid, size_t len)
 void setup_networks_add(setup_network_t *list, size_t *count, const char *ssid, size_t ssid_len,
                         int8_t rssi, bool secure)
 {
-    if (rssi < SETUP_SCAN_MIN_RSSI || !ssid_usable(ssid, ssid_len)) {
+    if (rssi < SETUP_NETWORKS_MIN_RSSI || !ssid_usable(ssid, ssid_len)) {
         return;
     }
     setup_network_t entry = { .rssi = rssi, .secure = secure };
@@ -29,7 +29,7 @@ void setup_networks_add(setup_network_t *list, size_t *count, const char *ssid, 
             break;
         }
     }
-    if (*count == SETUP_SCAN_LIST_MAX) {
+    if (*count == SETUP_NETWORKS_MAX) {
         if (list[*count - 1].rssi >= rssi) {
             return;
         }

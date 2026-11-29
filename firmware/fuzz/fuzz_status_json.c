@@ -96,12 +96,12 @@ static void check_json(const char *json, size_t len)
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 {
     input_t in = { data, size };
-    char firmware[STATUS_TEXT_MAX + 8], board[STATUS_TEXT_MAX + 8];
+    char firmware[STATUS_JSON_TEXT_MAX + 8], board[STATUS_JSON_TEXT_MAX + 8];
     take(&in, firmware, sizeof(firmware) - 1);
     take(&in, board, sizeof(board) - 1);
     firmware[sizeof(firmware) - 1] = board[sizeof(board) - 1] = '\0';
 
-    status_t s = { .firmware = firmware, .board = board };
+    status_json_input_t s = { .firmware = firmware, .board = board };
     s.uptime_s = take_u32(&in);
     s.has_rssi = take_bool(&in);
     s.rssi = (int)take_u32(&in);
