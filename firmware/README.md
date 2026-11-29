@@ -20,7 +20,8 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `src/main.c` | Start-up (normal or setup boot); the supervisor's loop (heartbeat, recovery, restarts) |
 | `src/config.h` | Tunables: hostname, port, limits, timings (when it gives up on a network or restarts: `recovery.h` and `supervisor.h` in `lib/runcore/include/`) |
 | `src/board.h`, `src/boards/` | The board being built (from its env in `platformio.ini`): pins, LED, setup button |
-| `src/meter/p1_reader.c` | UART on the board's P1 pin (inverted) → framer → broadcast, then the values for the status page; per-minute stats |
+| `src/meter/p1_reader.c` | UART on the board's P1 pin (inverted) → framer → the sinks `main.c` gives it (the telegram port, the light), then `meter_status`; per-minute stats in the log |
+| `src/meter/meter_status.c` | What is known about the meter: the counts and the values of the last telegram, for the status page |
 | `src/net/tcp_server.c` | TCP server: the sockets around `client_table` (the oldest client makes room when full), non-blocking sends |
 | `src/net/wifi.c` | Station with back-off and recovery counters; setup hotspot; scans |
 | `src/net/wifi_credentials.c` | The saved network (NVS, written by the setup portal) |

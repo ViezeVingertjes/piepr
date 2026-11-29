@@ -6,7 +6,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "net/mdns_announce.h"
-#include "meter/p1_reader.h"
+#include "meter/meter_status.h"
 #include "status_json.h"
 #include "net/tcp_server.h"
 #include "gen/version_gen.h"
@@ -40,7 +40,7 @@ static esp_err_t handle_status(httpd_req_t *req)
         .readers_max = TCP_MAX_CLIENTS,
     };
     status.has_rssi = wifi_get_rssi(&status.rssi);
-    p1_reader_status(&status.p1);
+    meter_status_get(&status.p1);
 
     size_t len = status_json(&status, s_json, sizeof(s_json));
     if (len == 0) {

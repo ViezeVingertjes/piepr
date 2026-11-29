@@ -160,6 +160,17 @@ static const char *start_reason(esp_reset_reason_t reason, bool *trouble)
     }
 }
 
+static void flicker_led(const uint8_t *telegram, size_t len)
+{
+    (void)telegram;
+    (void)len;
+    status_led_flicker();
+}
+
+/* Who gets each valid telegram, in this order: the programs on the telegram
+ * port first, so nothing else can hold a telegram up. */
+static const p1_telegram_sink_t TELEGRAM_SINKS[] = { tcp_server_broadcast, flicker_led };
+
 void app_main(void)
 {
     set_log_levels();
@@ -186,7 +197,7 @@ void app_main(void)
     wifi_start(nvs_ok, has_wifi ? &creds : NULL);
     mdns_announce_start();
     tcp_server_start();
-    p1_reader_start();
+    p1_reader_start(TELEGRAM_SINKS, sizeof(TELEGRAM_SINKS) / sizeof(TELEGRAM_SINKS[0]));
     status_page_start();
     if (nvs_ok) {
         setup_button_init();
