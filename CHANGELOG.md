@@ -13,6 +13,9 @@
 - Piepr no longer restarts 30 minutes after the last reader left while someone is looking
   at the status page: a page that loads shows the network works
 
+For those who build the firmware themselves: the source is reorganised. Scripts, tests
+and the pages have moved; the [firmware guide](firmware/README.md) starts with a map.
+
 ## 1.4.2 - 2026-11-28
 
 - The Dutch texts are rewritten to read naturally: the pages on the device, the README, the

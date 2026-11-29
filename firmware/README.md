@@ -22,32 +22,34 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `src/board.h`, `src/boards/` | The board being built (from its env in `platformio.ini`): pins, LED, setup button |
 | `src/meter/p1_reader.c` | UART on the board's P1 pin (inverted) → framer → the sinks `main.c` gives it (the telegram port, the light), then `meter_status`; per-minute stats in the log |
 | `src/meter/meter_status.c` | What is known about the meter: the counts and the values of the last telegram, for the status page |
-| `src/net/tcp_server.c` | TCP server: the sockets around `client_table` (the oldest client makes room when full), non-blocking sends |
 | `src/net/station.c` | WiFi as a station: the connection to the saved network, with back-off and the counters recovery reads |
+| `src/net/saved_network.c` | The saved network (NVS, written by the setup portal) |
+| `src/net/tcp_server.c` | TCP server: the sockets around `client_table` (the oldest client makes room when full), non-blocking sends |
+| `src/net/mdns_announce.c` | mDNS hostname + service |
 | `src/net/hotspot.c` | The setup hotspot, on the quietest channel |
 | `src/net/network_scan.c` | Scans: the survey behind the setup page's list, and the quietest channel |
 | `src/net/wifi_driver.c` | Brings up the network stack and the WiFi driver, for the station or the hotspot |
-| `src/net/saved_network.c` | The saved network (NVS, written by the setup portal) |
-| `src/ui/setup_button.c` | BOOT long-press, looked at on every UI tick (nothing on a board without a button) |
 | `src/setup/setup_portal.c` | The setup boot: hotspot, the setup page and its requests, the timeout |
 | `src/setup/setup_request.c` | A request for setup (button, recovery), carried across the restart into the setup boot |
 | `src/setup/captive.c` | What makes a phone open the page by itself: the hotspot's DHCP options and a DNS that answers every name |
 | `src/web/status_page.c` | Normal mode: web server with the status page and `/api/status` ([status API](docs/status-api.md)) |
 | `src/web/web.c` | What both web servers share: the built pages, the language choice, sending |
-| `src/net/mdns_announce.c` | mDNS hostname + service |
 | `src/ui/status_led.c` | The light: an even blink (2 Hz) without WiFi, a double blink a second in setup mode, on when connected, a short flicker per valid telegram |
+| `src/ui/setup_button.c` | BOOT long-press, looked at on every UI tick (nothing on a board without a button) |
+| `src/gen/` | Written by the build, not kept in git: the setup password, the version, the pages as C arrays |
 | `web/` | The pages, in the look of piepr.nl, written once in English. `pages/<name>/` is a page: its `.html` in sections, its `.css` and its scripts. `shared/` is what pages have in common: `layout.html` (what every page is), `html/`, `css/`, `js/` and `svg/`. `lang/nl.json` has the Dutch for every sentence marked `[[like this]]`. Limits, the port and names come from the firmware's headers (`[[@TCP_PORT]]`), never typed twice. `test/` tests the scripts that work things out (`node --test`). Built into the firmware in English and Dutch, each page one file, minified (comments and spare whitespace out) and gzipped; the rules are at the top of `scripts/build/web_pages.py` |
 | `lib/p1core/` | Plain C, the meter: `crc16`, `p1_framer`, `p1_ident` (the meter's type name, for the log), `p1_parse` (the values in a telegram: readings, power, voltage, current, gas), `p1_status` (what the reader knows at one moment) |
 | `lib/textcore/` | Plain C, text: `ascii.h` (digits, letters, hex), `utf8`, `json_escape`, `json_writer` |
-| `lib/setupcore/` | Plain C, WiFi setup: `wifi_form`, `captive_dns`, `channel_pick`, `setup_reason` (why setup started), `setup_networks` (the list of nearby networks), `setup_survey` (a few scans averaged), `setup_json` (the setup page's JSON) |
+| `lib/setupcore/` | Plain C, WiFi setup: `wifi_credentials.h` (a network's name and password, and WiFi's limits on them), `wifi_form`, `captive_dns`, `channel_pick`, `setup_reason` (why setup started), `setup_networks` (the list of nearby networks), `setup_survey` (a few scans averaged), `setup_json` (the setup page's JSON) |
 | `lib/webcore/` | Plain C, what the pages need: `lang_pick`, `status_json` (the status page's JSON), `host_check` (was a request meant for this device) |
 | `lib/runcore/` | Plain C, the rules of normal running: `recovery` (when to offer WiFi setup again), `supervisor` (when to restart), `client_table` (who has a place on the telegram port) |
 | `test/` | Unity tests, a folder per library and in it one per module (`pio test -e native`) |
 | `fuzz/` | libFuzzer harnesses: `fuzz/run.sh <target> [seconds]` |
-| `scripts/` | `build/`: the steps of every build, `gen_secrets.py`, `gen_version.py`, `gen_web.py` (with `web_pages.py` and `web_minify.py`), their helpers `gen_common.py` and `native_sanitizers.py`, and the tests in `tests/`. `dev/format.sh` formats the C code. `release/release_image.sh` makes the release files |
+| `scripts/` | `build/`: the steps of every build, `gen_secrets.py`, `gen_version.py`, `gen_web.py` (with `web_pages.py` and `web_minify.py`), their helpers `gen_common.py` and `native_sanitizers.py`, and the tests in `tests/`. `dev/format.sh` formats the C code and `dev/lint.sh` looks for mistakes the builds don't catch. `release/release_image.sh` makes the release files |
 | `sdkconfig.defaults` | ESP-IDF options for every board (explained in the file) |
 | `dependencies.lock.<chip>` | Pinned component versions, one file per chip (`esp32c3`, `esp32s3`) |
 | `partitions.csv` | Flash layout, the same on every board: two firmware slots and the settings |
+| `requirements-dev.txt` | The tools the checks use, with their versions (`pip install -r requirements-dev.txt`) |
 
 Conventions: a file is named after its module, and what the module makes public starts
 with that name: functions (`tcp_server_start`), types (`client_table_t`) and constants
@@ -171,11 +173,14 @@ Adding a board:
 - `fuzz/run.sh <target> [seconds]` (needs clang); the targets are the `fuzz/fuzz_*.c` files.
 - `python3 -m unittest discover -s scripts/build`: tests of the build steps.
 - `node --test "web/test/*.test.js"` (needs Node.js 20 or newer): tests of the pages' scripts.
+- `scripts/dev/lint.sh`: strict compiler warnings for `lib/`, ruff for the Python scripts,
+  shellcheck for the shell scripts.
 
 ## Security
 - The TCP stream is **plain text without authentication** on your LAN, by design.
   The status page shows the same readings, also without a sign-in, and can't change
-  anything.
+  anything. It answers only to `piepr.local`, `piepr` and its IP address, so a website
+  can't read it through someone's browser.
 - WiFi and setup passwords are in flash; physical USB access can read them.
 - The setup hotspot (WPA2) only exists in setup mode.
 
