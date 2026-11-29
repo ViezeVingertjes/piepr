@@ -4,8 +4,8 @@ The rules the firmware keeps to, so it can sit in a meter cupboard
 without anyone looking at it.
 
 - No allocation in steady state: fixed 4 KB telegram buffer, 5 client slots.
-- Framer: `/` starts a telegram; oversized frames dropped; only complete telegrams
-  with a valid CRC are sent. Every state has an exit.
+- Framer: `/` starts a telegram, and counts the one it cuts off; oversized frames
+  dropped; only complete telegrams with a valid CRC are sent. Every state has an exit.
 - UART: each event drains the RX buffer; overflow → flush + reset; ISR in IRAM.
   Errors are counted and logged once a minute (no log flood when unplugged).
 - TCP: sends never block; a client that can't take a whole telegram is dropped;

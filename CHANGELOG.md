@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The version on the status page, in `/api/status` and in the log is written like the
+  release's: `1.5.0`, not `v1.5.0`
+- Telegrams that are cut off halfway are counted too: in *Rejected as damaged* on the status
+  page, as `truncated` in `/api/status` and as `cut off` in the log's line per minute
 - Piepr no longer restarts 30 minutes after the last reader left while someone is looking
   at the status page: a page that loads shows the network works
 

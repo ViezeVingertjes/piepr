@@ -67,7 +67,8 @@ void test_full_status(void)
         "{\"firmware\":\"1.4.0\",\"board\":\"ESP32-C3 SuperMini\",\"uptime_s\":86400,"
         "\"wifi\":{\"rssi\":-61},"
         "\"readers\":{\"connected\":2,\"max\":5},"
-        "\"telegrams\":{\"ok\":86000,\"crc_errors\":2,\"overflows\":0,\"uart_errors\":1,"
+        "\"telegrams\":{\"ok\":86000,\"crc_errors\":2,\"overflows\":0,\"truncated\":0,\"uart_"
+        "errors\":1,"
         "\"last_ok_ms\":640,\"last_rejected_ms\":3600000},"
         "\"meter\":{\"name\":\"ISK5\\\\2M550T-1013\",\"dsmr_version\":50,"
         "\"time\":\"2026-11-28T15:33:42+01:00\",\"tariff\":2,"
@@ -94,13 +95,22 @@ void test_nothing_seen_yet(void)
         "{\"firmware\":\"1.4.0\",\"board\":\"ESP32-C3 SuperMini\",\"uptime_s\":42,"
         "\"wifi\":{},"
         "\"readers\":{\"connected\":0,\"max\":5},"
-        "\"telegrams\":{\"ok\":0,\"crc_errors\":7,\"overflows\":0,\"uart_errors\":0,"
+        "\"telegrams\":{\"ok\":0,\"crc_errors\":7,\"overflows\":0,\"truncated\":0,\"uart_errors\":"
+        "0,"
         "\"last_rejected_ms\":500},"
         "\"meter\":{\"phases\":[{},{},{}]}}",
         json);
 }
 
 /* Until a telegram was seen, whatever the values hold is not shown. */
+void test_cut_off_telegrams_are_counted(void)
+{
+    status_json_input_t s = fresh();
+    s.p1.counts.truncated = 3;
+    status_json(&s, json, sizeof(json));
+    TEST_ASSERT_NOT_NULL(strstr(json, "\"overflows\":0,\"truncated\":3,\"uart_errors\":0"));
+}
+
 void test_values_are_ignored_until_a_telegram_was_seen(void)
 {
     status_json_input_t s = full();
@@ -201,7 +211,7 @@ static status_json_input_t worst(void)
                               .rssi = INT32_MIN,
                               .readers = UINT32_MAX,
                               .readers_max = UINT32_MAX };
-    s.p1 = (p1_status_t){ .counts = { UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX },
+    s.p1 = (p1_status_t){ .counts = { UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX },
                           .seen = true,
                           .age_ms = UINT32_MAX,
                           .rejected = true,
@@ -245,6 +255,7 @@ int main(void)
     UNITY_BEGIN();
     RUN_TEST(test_full_status);
     RUN_TEST(test_nothing_seen_yet);
+    RUN_TEST(test_cut_off_telegrams_are_counted);
     RUN_TEST(test_values_are_ignored_until_a_telegram_was_seen);
     RUN_TEST(test_no_rejected_telegram_no_time_for_it);
     RUN_TEST(test_a_value_the_meter_does_not_send_is_left_out);

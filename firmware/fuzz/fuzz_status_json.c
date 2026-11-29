@@ -107,7 +107,8 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     s.rssi = (int)take_u32(&in);
     s.readers = take_u32(&in);
     s.readers_max = take_u32(&in);
-    s.p1.counts = (p1_counts_t){ take_u32(&in), take_u32(&in), take_u32(&in), take_u32(&in) };
+    s.p1.counts =
+        (p1_counts_t){ take_u32(&in), take_u32(&in), take_u32(&in), take_u32(&in), take_u32(&in) };
     s.p1.seen = take_bool(&in);
     s.p1.age_ms = take_u32(&in);
     s.p1.rejected = take_bool(&in);

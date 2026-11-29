@@ -71,7 +71,7 @@ function device(s) {
   show("last", missing(t.last_ok_ms) ? "[[none yet]]" :
     t.last_ok_ms < 2500 ? "[[just now]]" : fill("[[{time} ago]]", { time: span(Math.round(t.last_ok_ms / 1000)) }));
   show("ok", number(t.ok, "", 0));
-  show("bad", number(t.crc_errors + t.overflows, "", 0));
+  show("bad", number(t.crc_errors + t.overflows + t.truncated, "", 0));
   $("bad").className = t.last_rejected_ms < QUIET_MS ? "bad" : "";
   show("readers", fill("[[{n} of {max}]]", { n: s.readers.connected, max: s.readers.max }));
   if (s.wifi.rssi !== rssi) {

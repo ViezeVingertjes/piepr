@@ -66,7 +66,9 @@ By hand: download your board's file from the
 [latest release](https://github.com/ViezeVingertjes/piepr/releases/latest) and write it
 at address `0x0`, for example with
 `esptool --chip esp32c3 write-flash 0x0 piepr-supermini-<version>.bin` or
-`esptool --chip esp32s3 write-flash 0x0 piepr-xiao-s3-<version>.bin`.
+`esptool --chip esp32s3 write-flash 0x0 piepr-xiao-s3-<version>.bin`. To check that a
+file was built by this repository from its tag:
+`gh attestation verify piepr-supermini-<version>.bin -R ViezeVingertjes/piepr`.
 
 The release uses setup password **piepr1234**; for your own, build it yourself.
 Flashing a release also clears the saved WiFi network: set it up again from your phone.
@@ -183,7 +185,7 @@ The log lines are explained in the [log reference](docs/log-reference.md).
 | Symptom | Check |
 |---|---|
 | `ok 0`, uart errors 0 | pin 2 (Data Request) at 5 V? cable seated? |
-| `crc` / `uart errors` high | 2.2 kΩ pull-up to 3V3; data wire on the P1 pin ([Boards](#boards)) |
+| `crc`, `cut off` or `uart errors` high | 2.2 kΩ pull-up to 3V3; data wire on the P1 pin ([Boards](#boards)) |
 | LED keeps blinking evenly | WiFi details; weak signal (RSSI). Setup appears after 5 min |
 | Network missing from the setup list | 5 GHz only, weak signal, hidden SSID (use *Other network…*), or a non-UTF-8 name (rename it) |
 | Setup page doesn't open | forget `Piepr-Setup` on the phone and rejoin, or browse to `http://192.168.4.1` |

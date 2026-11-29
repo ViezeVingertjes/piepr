@@ -24,7 +24,7 @@ typedef struct {
 } status_json_input_t;
 
 /* Fits any status. */
-#define STATUS_JSON_MAX 1536
+#define STATUS_JSON_MAX 1568
 
 /*
  * Writes `s` to `out`, NUL-terminated:
@@ -32,7 +32,7 @@ typedef struct {
  * {"firmware":"1.4.0","board":"…","uptime_s":86400,
  *  "wifi":{"rssi":-61},
  *  "readers":{"connected":2,"max":5},
- *  "telegrams":{"ok":86000,"crc_errors":2,"overflows":0,"uart_errors":0,
+ *  "telegrams":{"ok":86000,"crc_errors":2,"overflows":0,"truncated":0,"uart_errors":0,
  *    "last_ok_ms":640,"last_rejected_ms":3600000},
  *  "meter":{"name":"ISK5\\2M550T-1013","dsmr_version":50,"time":"2026-11-28T15:33:42+01:00",
  *    "tariff":2,"delivered_t1_wh":…,"delivered_t2_wh":…,"returned_t1_wh":…,"returned_t2_wh":…,
@@ -43,7 +43,8 @@ typedef struct {
  * Whole numbers in the smallest unit: Wh, W, tenths of a volt, mA, litres. Times
  * are the meter's own, with +01:00 for winter time and +02:00 for summer time.
  * The counts are since start; "last_ok_ms" is how long ago the last valid telegram
- * arrived, "last_rejected_ms" how long ago one failed its checksum or was too long.
+ * arrived, "last_rejected_ms" how long ago one failed its checksum, was too long or was
+ * cut off by the next.
  * A value that isn't known is left out: "rssi" without WiFi, "last_ok_ms" and
  * everything about the meter until a telegram arrived, "last_rejected_ms" while
  * none was rejected, and whatever the meter doesn't send. The objects themselves,

@@ -10,7 +10,7 @@ curl http://piepr.local/api/status
 {"firmware":"1.4.0","board":"ESP32-C3 SuperMini","uptime_s":86400,
  "wifi":{"rssi":-61},
  "readers":{"connected":2,"max":5},
- "telegrams":{"ok":86000,"crc_errors":2,"overflows":0,"uart_errors":0,
+ "telegrams":{"ok":86000,"crc_errors":2,"overflows":0,"truncated":0,"uart_errors":0,
               "last_ok_ms":640,"last_rejected_ms":3600000},
  "meter":{"name":"ISK5\\2M550T-1013","dsmr_version":50,"time":"2026-11-28T15:33:42+01:00",
   "tariff":2,"delivered_t1_wh":4821377,"delivered_t2_wh":3907142,
@@ -22,7 +22,8 @@ curl http://piepr.local/api/status
 ```
 Whole numbers in the smallest unit: Wh, W, tenths of a volt (`_dv`), mA, litres. The
 counts are since start-up; `last_ok_ms` is how long ago the last valid telegram
-arrived and `last_rejected_ms` how long ago one failed its checksum or was too long. A
+arrived and `last_rejected_ms` how long ago one failed its checksum (`crc_errors`), was
+too long (`overflows`) or was cut off by the next one (`truncated`). A
 value that isn't known is left out: `rssi` without WiFi, `last_ok_ms` and everything in
 `meter` until a telegram arrived, `last_rejected_ms` while none was rejected, and
 whatever the meter doesn't send. The objects themselves, and three `phases`, are always

@@ -142,14 +142,29 @@ void test_leading_partial_telegram_ignored(void)
     assert_telegram_equals(t, n);
 }
 
-void test_slash_mid_body_resyncs(void)
+/* A '/' before the telegram ended: that one was cut off, the new one counts. */
+void test_slash_mid_body_reports_truncated_and_resyncs(void)
 {
     char t[256];
     size_t n = make_telegram(BODY, t);
     const char *junk = "/garbage\r\n1-0:1.8";
     TEST_ASSERT_EQUAL(P1_FRAMER_NONE, push_all(junk, strlen(junk)));
-    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_TRUNCATED, p1_framer_push(&f, (uint8_t)t[0]));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t + 1, n - 1));
     assert_telegram_equals(t, n);
+}
+
+void test_slash_while_waiting_is_not_truncated(void)
+{
+    char t[256];
+    size_t n = make_telegram(BODY, t);
+    TEST_ASSERT_EQUAL(P1_FRAMER_NONE, p1_framer_push(&f, '/')); /* the first byte ever */
+    p1_framer_init(&f);
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_NONE, p1_framer_push(&f, '/')); /* straight after a telegram */
+    p1_framer_init(&f);
+    TEST_ASSERT_EQUAL(P1_FRAMER_CRC_ERROR, push_all("/x\r\n!12G", 9));
+    TEST_ASSERT_EQUAL(P1_FRAMER_NONE, p1_framer_push(&f, '/')); /* after a rejected one */
 }
 
 void test_two_telegrams_back_to_back(void)
@@ -335,13 +350,14 @@ void test_short_crc_is_crc_error(void)
     TEST_ASSERT_EQUAL(P1_FRAMER_CRC_ERROR, push_all(t, n + 5));
 }
 
-void test_slash_in_crc_resyncs(void)
+void test_slash_in_crc_reports_truncated_and_resyncs(void)
 {
     char t[256];
     size_t n = make_telegram(BODY, t);
     const char *junk = "/x\r\n!12";
     TEST_ASSERT_EQUAL(P1_FRAMER_NONE, push_all(junk, strlen(junk)));
-    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t, n));
+    TEST_ASSERT_EQUAL(P1_FRAMER_TRUNCATED, p1_framer_push(&f, (uint8_t)t[0]));
+    TEST_ASSERT_EQUAL(P1_FRAMER_OK, push_all(t + 1, n - 1));
     assert_telegram_equals(t, n);
 }
 
@@ -354,7 +370,8 @@ int main(void)
     RUN_TEST(test_crc_non_hex_is_error);
     RUN_TEST(test_garbage_never_yields_ok);
     RUN_TEST(test_leading_partial_telegram_ignored);
-    RUN_TEST(test_slash_mid_body_resyncs);
+    RUN_TEST(test_slash_mid_body_reports_truncated_and_resyncs);
+    RUN_TEST(test_slash_while_waiting_is_not_truncated);
     RUN_TEST(test_two_telegrams_back_to_back);
     RUN_TEST(test_overflow_then_recovers);
     RUN_TEST(test_max_size_telegram_ok);
@@ -367,6 +384,6 @@ int main(void)
     RUN_TEST(test_double_cr_is_crc_error);
     RUN_TEST(test_junk_after_cr_is_crc_error);
     RUN_TEST(test_short_crc_is_crc_error);
-    RUN_TEST(test_slash_in_crc_resyncs);
+    RUN_TEST(test_slash_in_crc_reports_truncated_and_resyncs);
     return UNITY_END();
 }

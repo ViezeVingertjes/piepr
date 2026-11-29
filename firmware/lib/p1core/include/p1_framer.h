@@ -16,6 +16,8 @@ typedef enum {
     P1_FRAMER_OK,        /* complete telegram with a valid CRC is available */
     P1_FRAMER_CRC_ERROR, /* telegram ended but CRC missing/invalid/mismatched */
     P1_FRAMER_OVERFLOW,  /* telegram exceeded P1_FRAMER_MAX_TELEGRAM, discarded */
+    P1_FRAMER_TRUNCATED, /* a new '/' came before the telegram ended: that one is dropped,
+                            the new one is being collected */
 } p1_framer_result_t;
 
 /* Framer state. Treat as opaque: use the functions below. */

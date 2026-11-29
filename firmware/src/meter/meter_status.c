@@ -44,6 +44,8 @@ void meter_status_reject(p1_framer_result_t why)
     xSemaphoreTake(s_lock, portMAX_DELAY);
     if (why == P1_FRAMER_OVERFLOW) {
         s_status.counts.overflows++;
+    } else if (why == P1_FRAMER_TRUNCATED) {
+        s_status.counts.truncated++;
     } else {
         s_status.counts.crc_errors++;
     }

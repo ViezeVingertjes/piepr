@@ -92,6 +92,7 @@ size_t status_json(const status_json_input_t *s, char *out, size_t out_size)
     put_u32(&w, "ok", p1->counts.ok);
     put_u32(&w, "crc_errors", p1->counts.crc_errors);
     put_u32(&w, "overflows", p1->counts.overflows);
+    put_u32(&w, "truncated", p1->counts.truncated);
     put_u32(&w, "uart_errors", p1->counts.uart_errors);
     if (p1->seen) {
         put_u32(&w, "last_ok_ms", p1->age_ms);

@@ -106,14 +106,16 @@ static void log_stats(void)
     const p1_counts_t *counts = &status.counts;
     unsigned idle_s = (unsigned)(status.age_ms / 1000);
     bool stale = idle_s >= STATS_PERIOD_S;
-    ESP_LOG_LEVEL(
-        stale ? ESP_LOG_WARN : ESP_LOG_INFO, TAG,
-        "last %ds: ok %lu, crc %lu, overflow %lu, uart errors %lu; last valid telegram %us ago%s",
-        STATS_PERIOD_S, (unsigned long)(counts->ok - s_logged.ok),
-        (unsigned long)(counts->crc_errors - s_logged.crc_errors),
-        (unsigned long)(counts->overflows - s_logged.overflows),
-        (unsigned long)(counts->uart_errors - s_logged.uart_errors), idle_s,
-        stale ? " (check wiring / pull-up / pin 2)" : "");
+    ESP_LOG_LEVEL(stale ? ESP_LOG_WARN : ESP_LOG_INFO, TAG,
+                  "last %ds: ok %lu, crc %lu, overflow %lu, cut off %lu, uart errors %lu; last "
+                  "valid telegram %us "
+                  "ago%s",
+                  STATS_PERIOD_S, (unsigned long)(counts->ok - s_logged.ok),
+                  (unsigned long)(counts->crc_errors - s_logged.crc_errors),
+                  (unsigned long)(counts->overflows - s_logged.overflows),
+                  (unsigned long)(counts->truncated - s_logged.truncated),
+                  (unsigned long)(counts->uart_errors - s_logged.uart_errors), idle_s,
+                  stale ? " (check wiring / pull-up / pin 2)" : "");
     if (stale) {
         s_receiving = false;
     }

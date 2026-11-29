@@ -7,7 +7,8 @@
 
 /*
  * Robustness rules:
- *  - '/' in ANY state starts a new telegram, so the framer always resyncs.
+ *  - '/' in ANY state starts a new telegram, so the framer always resyncs; the
+ *    telegram it cuts off is reported (TRUNCATED).
  *  - The buffer is fixed-size; exceeding it ends the frame (OVERFLOW).
  *  - After "!XXXX" only "\r\n" (or "\n") is accepted; anything else ends the
  *    frame as CRC_ERROR. There is no state without an exit.
@@ -49,10 +50,11 @@ static p1_framer_result_t fail(p1_framer_t *f, p1_framer_result_t why)
 p1_framer_result_t p1_framer_push(p1_framer_t *f, uint8_t byte)
 {
     if (byte == '/') {
+        bool cut_off = f->state != STATE_WAIT_START;
         f->len = 0;
         f->buf[f->len++] = byte;
         f->state = STATE_BODY;
-        return P1_FRAMER_NONE;
+        return cut_off ? P1_FRAMER_TRUNCATED : P1_FRAMER_NONE;
     }
     if (f->state == STATE_WAIT_START) {
         return P1_FRAMER_NONE;

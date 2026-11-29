@@ -45,7 +45,7 @@ chip itself.
 | `tcp: client slot N connection error (errno N)` | aborted/reset (113 keepalive timeout, 104 reset by peer) |
 | `p1: reading P1 on GPIO4, 115200 baud, inverted` | UART up (GPIO4 on the SuperMini, GPIO9 on the XIAO ESP32-S3) |
 | `p1: telegrams arriving from "…" (N bytes each)` | the first valid telegram, with the meter's own type name; shown again when telegrams return after a silent minute |
-| `p1: last 60s: ok N, crc N, overflow N, uart errors N; last valid telegram Ns ago` | every minute; DSMR 4: `ok 6`, errors 0 |
+| `p1: last 60s: ok N, crc N, overflow N, cut off N, uart errors N; last valid telegram Ns ago` | every minute; DSMR 4: `ok 6`, the rest 0. `cut off`: telegrams that stopped halfway, the next one starting in their place |
 | same, as warning with `(check wiring / pull-up / pin 2)` | nothing valid for ≥ 60 s |
 
 Signal strength (RSSI): better than −70 dBm fine; −70 to −80 marginal; worse than −80 expect dropouts.

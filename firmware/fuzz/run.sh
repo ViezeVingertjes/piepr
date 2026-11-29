@@ -9,6 +9,7 @@ targets="$(cd "$here" && ls fuzz_*.c | sed -e 's/^fuzz_//' -e 's/\.c$//' | tr '\
 target="${1:?usage: fuzz/run.sh <target> [seconds]; targets: $targets}"
 [ -f "$here/fuzz_$target.c" ] || { echo "no such target: $target (targets: $targets)" >&2; exit 1; }
 seconds="${2:-30}"
+case "$seconds" in *[!0-9]*) echo "seconds must be a number: $seconds" >&2; exit 1 ;; esac
 root="$(dirname "$here")"
 build="$here/build"
 corpus="$build/corpus/$target"
