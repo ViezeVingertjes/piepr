@@ -18,6 +18,13 @@ function number(value, unit, digits, least) {
   return formats[key].format(value).replace("-", "−") + (unit ? " " + unit : "");
 }
 
+/* Power, given in watts: whole watts up to a kilowatt, kilowatts in two decimals
+ * from there. So no figure has a thousands mark: "1,846 W" reads as under two
+ * watts to someone used to "1.846 W", and the other way round. */
+function watts(value) {
+  return missing(value) || Math.abs(value) < 1000 ? number(value, "W", 0) : number(value / 1000, "kW", 2);
+}
+
 /* A length of time: "42 s", "12 min", "4 h 12 min", "3 d 4 h". */
 function span(s) {
   if (s < 60) { return s + " s"; }

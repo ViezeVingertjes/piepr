@@ -32,6 +32,25 @@ test("decimals can be left out down to a least number", () => {
   assert.equal(f.number(86062, "", 0), "86,062");
 });
 
+test("power is whole watts up to a kilowatt", () => {
+  assert.equal(f.watts(0), "0\u00a0W");
+  assert.equal(f.watts(412), "412\u00a0W");
+  assert.equal(f.watts(999), "999\u00a0W");
+  assert.equal(f.watts(-250), "\u2212250\u00a0W");
+});
+
+test("from a kilowatt, power is kilowatts in two decimals, the way the page's language writes them", () => {
+  assert.equal(f.watts(1000), "1.00\u00a0kW");
+  assert.equal(f.watts(1846), "1.85\u00a0kW");
+  assert.equal(nl.watts(1846), "1,85\u00a0kW");
+  assert.equal(nl.watts(17250), "17,25\u00a0kW");
+  assert.equal(nl.watts(-2500), "\u22122,50\u00a0kW");
+});
+
+test("power that isn't there is a dash", () => {
+  assert.equal(f.watts(undefined), "–");
+});
+
 test("power is returned when the meter says so and nothing is used", () => {
   assert.equal(f.returning({ power_returned_w: 300, power_delivered_w: 0 }), true);
   assert.equal(f.returning({ power_returned_w: 300, power_delivered_w: 20 }), false);

@@ -21,12 +21,12 @@ function show(id, text) {
 /* A phase's row and its cells: power, voltage and current, written like this. */
 var phaseRows = [].slice.call(document.querySelectorAll(".phase"));
 var phaseCells = phaseRows.map(function (row) { return [].slice.call(row.querySelectorAll("dd")); });
-var PHASE_COLUMNS = [{ unit: "W", digits: 0 }, { unit: "V", digits: 1 }, { unit: "A", digits: 2, least: 0 }];
+var PHASE_COLUMNS = [watts, function (v) { return number(v, "V", 1); }, function (v) { return number(v, "A", 2, 0); }];
 
 /* `m`: the meter's values; without them (no telegram since Piepr started) a dash. */
 function power(m) {
   show("now-label", m && returning(m) ? "[[Returning now]]" : "[[Using now]]");
-  show("now", m ? number(returning(m) ? m.power_returned_w : m.power_delivered_w, "W", 0) : NONE);
+  show("now", m ? watts(returning(m) ? m.power_returned_w : m.power_delivered_w) : NONE);
   /* A kind of value gets a column when any phase has it; a phase gets a row when it has any. */
   var phases = (m ? m.phases : []).map(phaseValues);
   var empty = phases.map(function (values) { return values.every(missing); });
@@ -35,9 +35,8 @@ function power(m) {
     row.hidden = empty[n] !== false;
     if (row.hidden) { return; }
     phaseCells[n].forEach(function (cell, k) {
-      var column = PHASE_COLUMNS[k];
       cell.hidden = phases.every(function (values) { return missing(values[k]); });
-      show(cell, number(phases[n][k], column.unit, column.digits, column.least));
+      show(cell, PHASE_COLUMNS[k](phases[n][k]));
     });
   });
 }

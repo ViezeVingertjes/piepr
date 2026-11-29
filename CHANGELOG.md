@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- From 1000 W the status page writes power in kilowatts: `1.85 kW`, or `1,85 kW` in Dutch.
+  Before, `1,846 W` in English and `1.846 W` in Dutch could each be read as under two watts
+
 ## 2.0.0 - 2026-11-29
 
 - The status page answers only to `piepr.local`, `piepr` and its IP address, so that a
