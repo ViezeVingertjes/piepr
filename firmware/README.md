@@ -17,8 +17,8 @@ This guide is for building and changing the firmware; using a Piepr is in the
 ## Where is what
 | Path | Contents |
 |---|---|
-| `src/main.c` | Start-up (normal or setup boot); supervisor (heartbeat, restarts) |
-| `src/config.h` | Tunables: hostname, port, limits, timings (recovery thresholds: `lib/runcore/include/recovery.h`) |
+| `src/main.c` | Start-up (normal or setup boot); the supervisor's loop (heartbeat, recovery, restarts) |
+| `src/config.h` | Tunables: hostname, port, limits, timings (when it gives up on a network or restarts: `recovery.h` and `supervisor.h` in `lib/runcore/include/`) |
 | `src/board.h`, `src/boards/` | The board being built (from its env in `platformio.ini`): pins, LED, setup button |
 | `src/meter/p1_reader.c` | UART on the board's P1 pin (inverted) → framer → broadcast, then the values for the status page; per-minute stats |
 | `src/net/tcp_server.c` | TCP server: the sockets around `client_table` (the oldest client makes room when full), non-blocking sends |
@@ -35,7 +35,7 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `lib/textcore/` | Plain C, text: `ascii.h` (digits, letters, hex), `utf8`, `json_escape`, `json_writer` |
 | `lib/setupcore/` | Plain C, WiFi setup: `wifi_form`, `captive_dns`, `channel_pick`, `setup_reason` (why setup started), `setup_networks` (the list of nearby networks), `setup_json` (the setup page's JSON) |
 | `lib/webcore/` | Plain C, what the pages need: `lang_pick`, `status_json` (the status page's JSON) |
-| `lib/runcore/` | Plain C, the rules of normal running: `recovery` (when to offer WiFi setup again), `client_table` (who has a place on the telegram port) |
+| `lib/runcore/` | Plain C, the rules of normal running: `recovery` (when to offer WiFi setup again), `supervisor` (when to restart), `client_table` (who has a place on the telegram port) |
 | `test/` | Unity tests, a folder per library and in it one per module (`pio test -e native`) |
 | `fuzz/` | libFuzzer harnesses: `fuzz/run.sh <target> [seconds]` |
 | `scripts/` | `build/`: the steps of every build, `gen_secrets.py`, `gen_version.py`, `gen_web.py` (with `web_pages.py` and `web_minify.py`), their helpers `gen_common.py` and `native_sanitizers.py`, and the tests in `tests/`. `dev/format.sh` formats the C code. `release/release_image.sh` makes the release files |

@@ -28,11 +28,8 @@
 #define TCP_SERVER_TASK_PRIO  5
 #define HTTP_TASK_PRIO        3 /* the status page waits for both */
 
-/* Supervisor (normal mode) */
-#define HEARTBEAT_PERIOD_S  (5 * 60)
-#define OFFLINE_RESTART_S   (15 * 60)
-#define NO_CLIENT_RESTART_S (30 * 60)   /* online, readers seen since boot, but none now */
-#define MIN_HEAP_BLOCK      (16 * 1024) /* largest free block below this: restart */
+/* Supervisor (normal mode); when it restarts the device: lib/runcore/include/supervisor.h */
+#define HEARTBEAT_PERIOD_S (5 * 60)
 
 /* WiFi setup portal */
 #define SETUP_HOLD_S            5 /* holding BOARD_SETUP_BUTTON_GPIO, where the board has one */

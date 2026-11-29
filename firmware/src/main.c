@@ -13,6 +13,7 @@
 #include "nvs_flash.h"
 #include "meter/p1_reader.h"
 #include "recovery.h"
+#include "supervisor.h"
 #include "setup_reason.h"
 #include "ui/setup_button.h"
 #include "setup/setup_portal.h"
@@ -74,14 +75,12 @@ static bool check_recovery(const char *ssid)
     return reason != SETUP_REASON_NONE || wifi_ever_connected();
 }
 
-/* Normal mode; restarts the device if WiFi stays down for OFFLINE_RESTART_S.
- * With `recovery_ssid`, offers WiFi setup when that network can't be used. */
+/* Normal mode; never returns. The restart rules are supervisor.h's. With
+ * `recovery_ssid`, offers WiFi setup when that network can't be used. */
 static void supervise(const char *recovery_ssid)
 {
     ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
-    int offline_s = 0;
-    int no_client_s = 0;
-    bool had_client = false;
+    supervisor_t state = { 0 };
     int since_heartbeat_s = 0;
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(SUPERVISOR_PERIOD_S * 1000));
@@ -91,27 +90,23 @@ static void supervise(const char *recovery_ssid)
             recovery_ssid = NULL;
         }
 
-        offline_s = wifi_is_connected() ? 0 : offline_s + SUPERVISOR_PERIOD_S;
-        if (offline_s >= OFFLINE_RESTART_S) {
-            ESP_LOGE(TAG, "no WiFi for %d s, restarting", offline_s);
+        const supervisor_input_t now = {
+            .wifi_connected = wifi_is_connected(),
+            .clients = (unsigned)tcp_server_client_count(),
+            .largest_free_block = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
+        };
+        switch (supervisor_step(&state, &now, SUPERVISOR_PERIOD_S)) {
+        case SUPERVISOR_OK:
+            break;
+        case SUPERVISOR_RESTART_OFFLINE:
+            ESP_LOGE(TAG, "no WiFi for %u s, restarting", state.offline_s);
             esp_restart();
-        }
-
-        /* "Connected" can hide a network that passes no traffic (e.g. a mesh node
-         * without backhaul): readers that were here and stay away reveal it. */
-        int clients = tcp_server_client_count();
-        had_client = had_client || clients > 0;
-        no_client_s = had_client && clients == 0 && wifi_is_connected()
-                          ? no_client_s + SUPERVISOR_PERIOD_S
-                          : 0;
-        if (no_client_s >= NO_CLIENT_RESTART_S) {
-            ESP_LOGE(TAG, "no readers for %d s while online, restarting", no_client_s);
+        case SUPERVISOR_RESTART_NO_CLIENTS:
+            ESP_LOGE(TAG, "no readers for %u s while online, restarting", state.no_client_s);
             esp_restart();
-        }
-
-        size_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
-        if (largest < MIN_HEAP_BLOCK) {
-            ESP_LOGE(TAG, "heap exhausted (largest block %u), restarting", (unsigned)largest);
+        case SUPERVISOR_RESTART_HEAP:
+            ESP_LOGE(TAG, "heap exhausted (largest block %u), restarting",
+                     (unsigned)now.largest_free_block);
             esp_restart();
         }
 
@@ -187,7 +182,7 @@ void app_main(void)
     }
 
     /* Without NVS this runs unconnected; the supervisor then restarts every
-     * OFFLINE_RESTART_S to retry NVS. */
+     * SUPERVISOR_OFFLINE_RESTART_S to retry NVS. */
     wifi_start(nvs_ok, has_wifi ? &creds : NULL);
     mdns_announce_start();
     tcp_server_start();
