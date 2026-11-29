@@ -23,8 +23,9 @@ without anyone looking at it.
 - WiFi: strongest AP for the SSID; reconnects forever with back-off; a lost IP
   forces a fresh connect; restart after 15 min offline; [automatic recovery](../README.md#automatic-recovery).
 - Silent failures: restart if readers were seen and none for 30 min while
-  online (e.g. a mesh node without uplink), or if the largest free heap block drops
-  under 16 KB.
+  online (e.g. a mesh node without uplink), unless the status page is being looked
+  at, which shows that traffic passes; or if the largest free heap block drops
+  under 16 KB. The rules are `lib/runcore`'s `supervisor`.
 - Setup portal: separate boot, always left by a restart. Form and DNS
   parsing is unit-tested and fuzzed. Name and password are stored as one record (a
   power cut can't mix old and new). A BOOT button stuck at start-up is ignored.

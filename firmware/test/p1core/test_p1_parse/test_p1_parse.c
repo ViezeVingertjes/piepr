@@ -7,7 +7,7 @@
 void setUp(void) {}
 void tearDown(void) {}
 
-/* tools/p1sim.py --version 5 --stdout */
+/* tools/p1sim/p1sim.py --version 5 --stdout */
 static const char DSMR5[] = "/PPR5\\SIMULATOR\r\n"
                             "\r\n"
                             "1-3:0.2.8(50)\r\n"
@@ -136,7 +136,7 @@ void test_values_a_meter_doesnt_send_are_absent(void)
 
 void test_dsmr4_has_no_voltage(void)
 {
-    /* tools/p1sim.py --version 4 --stdout: no 32.7.0 */
+    /* tools/p1sim/p1sim.py --version 4 --stdout: no 32.7.0 */
     p1_values_t v;
     parse("/PPR4\\SIMULATOR\r\n\r\n1-3:0.2.8(42)\r\n1-0:31.7.0(002*A)\r\n!1076\r\n", &v);
     assert_num(42, v.version);

@@ -11,7 +11,7 @@
 #include <stddef.h>
 
 #define SUPERVISOR_OFFLINE_RESTART_S   (15 * 60)
-#define SUPERVISOR_NO_CLIENT_RESTART_S (30 * 60)   /* online, clients seen since start, none now */
+#define SUPERVISOR_NO_CLIENT_RESTART_S (30 * 60)   /* online, clients seen before, nobody now */
 #define SUPERVISOR_MIN_HEAP_BLOCK      (16 * 1024) /* largest free block below this: restart */
 
 typedef enum {
@@ -31,11 +31,13 @@ typedef struct {
 typedef struct {
     bool wifi_connected;
     unsigned clients;          /* connected on the telegram port */
+    bool page_served;          /* the status page was asked for since the last step */
     size_t largest_free_block; /* of the heap, in bytes */
 } supervisor_input_t;
 
 /* One look at the device, `period_s` after the last. "Connected" can hide a
  * network that passes no traffic (a mesh node without backhaul): clients that
- * were here and stay away reveal it. */
+ * were here and stay away reveal it, unless someone is looking at the status
+ * page, which shows that traffic does pass. */
 supervisor_verdict_t supervisor_step(supervisor_t *s, const supervisor_input_t *in,
                                      unsigned period_s);

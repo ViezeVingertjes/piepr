@@ -5,8 +5,8 @@
 #include "config.h"
 #include "esp_wifi.h"
 #include "gen/secrets_gen.h"
-#include "net/wifi_driver.h"
 #include "net/network_scan.h"
+#include "net/wifi_driver.h"
 #include "wifi_credentials.h"
 
 _Static_assert(sizeof(SETUP_PASS) - 1 >= WIFI_PASS_MIN_LEN &&

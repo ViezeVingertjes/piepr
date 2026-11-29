@@ -12,7 +12,7 @@ chip itself.
 | `main: piepr <version> on <board> starting after … (reset reason N)` | start-up, on which board, with the cause in words: power-on, a restart, a reset over USB. A warning after a crash, a hang (watchdog) or a power dip (weak charger or cable) |
 | `main: fw …, uptime …, clients n/5, heap free …, rssi …` | heartbeat every 5 minutes |
 | `main: no WiFi for N s, restarting` | 15 min offline |
-| `main: no readers for N s while online, restarting` | readers seen before, none for 30 min while online |
+| `main: no readers for N s while online, restarting` | readers seen before, none for 30 min while online, and nobody looked at the status page in that time |
 | `main: heap exhausted (largest block N), restarting` | memory low |
 | `main: nvs init failed … / nvs unavailable …` | flash NVS problem; runs on, setup disabled |
 | `main: recovery (no_connect / auth) for "…": starting WiFi setup` | automatic recovery |

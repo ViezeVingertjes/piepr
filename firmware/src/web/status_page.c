@@ -1,17 +1,19 @@
 #include "web/status_page.h"
 
+#include <stdatomic.h>
+
 #include "config.h"
-#include "sdkconfig.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "esp_timer.h"
-#include "net/mdns_announce.h"
-#include "meter/meter_status.h"
-#include "status_json.h"
-#include "net/tcp_server.h"
 #include "gen/version_gen.h"
-#include "web/web.h"
+#include "meter/meter_status.h"
+#include "net/mdns_announce.h"
 #include "net/station.h"
+#include "net/tcp_server.h"
+#include "sdkconfig.h"
+#include "status_json.h"
+#include "web/web.h"
 
 _Static_assert(TCP_MAX_CLIENTS + 1 + HTTP_MAX_CLIENTS + HTTPD_OWN_SOCKETS <=
                    CONFIG_LWIP_MAX_SOCKETS,
@@ -24,14 +26,17 @@ static const char *TAG = LOG_TAG_WEB;
 
 /* Handlers run one at a time, on the server's task: one buffer, no allocation. */
 static char s_json[STATUS_JSON_MAX];
+static atomic_bool s_served; /* a request was answered since status_page_take_served() */
 
 static esp_err_t handle_page(httpd_req_t *req)
 {
+    atomic_store(&s_served, true);
     return web_send_page(req, HTTPD_200, &WEB_PAGE_STATUS);
 }
 
 static esp_err_t handle_status(httpd_req_t *req)
 {
+    atomic_store(&s_served, true);
     status_json_input_t status = {
         .firmware = FW_VERSION,
         .board = BOARD_NAME,
@@ -47,6 +52,11 @@ static esp_err_t handle_status(httpd_req_t *req)
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Status too large");
     }
     return web_send(req, HTTPD_200, "application/json", s_json, len);
+}
+
+bool status_page_take_served(void)
+{
+    return atomic_exchange(&s_served, false);
 }
 
 void status_page_start(void)

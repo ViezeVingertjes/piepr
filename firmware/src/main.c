@@ -1,7 +1,6 @@
 #include <stdio.h>
 
 #include "config.h"
-#include "sdkconfig.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_system.h"
@@ -9,21 +8,22 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "net/mdns_announce.h"
-#include "nvs_flash.h"
+#include "gen/version_gen.h"
 #include "meter/p1_reader.h"
+#include "net/mdns_announce.h"
+#include "net/saved_network.h"
+#include "net/station.h"
+#include "net/tcp_server.h"
+#include "nvs_flash.h"
 #include "recovery.h"
-#include "supervisor.h"
-#include "setup_reason.h"
-#include "ui/setup_button.h"
+#include "sdkconfig.h"
 #include "setup/setup_portal.h"
 #include "setup/setup_request.h"
+#include "setup_reason.h"
+#include "supervisor.h"
+#include "ui/setup_button.h"
 #include "ui/status_led.h"
 #include "web/status_page.h"
-#include "net/tcp_server.h"
-#include "gen/version_gen.h"
-#include "net/station.h"
-#include "net/saved_network.h"
 
 #define SUPERVISOR_PERIOD_S 5
 _Static_assert(SUPERVISOR_PERIOD_S < CONFIG_ESP_TASK_WDT_TIMEOUT_S,
@@ -95,6 +95,7 @@ static void supervise(const char *recovery_ssid)
         const supervisor_input_t now = {
             .wifi_connected = station_connected(),
             .clients = tcp_server_client_count(),
+            .page_served = status_page_take_served(),
             .largest_free_block = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
         };
         switch (supervisor_step(&state, &now, SUPERVISOR_PERIOD_S)) {

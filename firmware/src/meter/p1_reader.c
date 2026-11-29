@@ -3,7 +3,6 @@
 #include <stdbool.h>
 
 #include "config.h"
-#include "sdkconfig.h"
 #include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_log.h"
@@ -15,6 +14,7 @@
 #include "meter/meter_status.h"
 #include "p1_framer.h"
 #include "p1_ident.h"
+#include "sdkconfig.h"
 
 /* Results are counted (meter_status.h) and logged once per STATS_PERIOD_S, never
  * per event: an unplugged cable gives a continuous break condition, a noisy line

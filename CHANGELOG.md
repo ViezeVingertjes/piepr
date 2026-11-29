@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Piepr no longer restarts 30 minutes after the last reader left while someone is looking
+  at the status page: a page that loads shows the network works
+
 ## 1.4.2 - 2026-11-28
 
 - The Dutch texts are rewritten to read naturally: the pages on the device, the README, the

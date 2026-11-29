@@ -6,13 +6,13 @@
 
 #include "client_table.h"
 #include "config.h"
-#include "sdkconfig.h"
 #include "esp_log.h"
 #include "esp_task_wdt.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "lwip/sockets.h"
+#include "sdkconfig.h"
 
 /*
  * Robustness rules:
