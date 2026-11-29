@@ -1,4 +1,4 @@
-#include "net/wifi_credentials.h"
+#include "net/saved_network.h"
 
 #include <string.h>
 
@@ -29,7 +29,7 @@ static bool load_saved(wifi_credentials_t *out)
     return ok;
 }
 
-bool wifi_credentials_load(bool nvs_available, wifi_credentials_t *out)
+bool saved_network_load(bool nvs_available, wifi_credentials_t *out)
 {
     if (nvs_available && load_saved(out)) {
         ESP_LOGI(TAG, "using the saved WiFi network");
@@ -39,7 +39,7 @@ bool wifi_credentials_load(bool nvs_available, wifi_credentials_t *out)
     return false;
 }
 
-esp_err_t wifi_credentials_save(const wifi_credentials_t *creds)
+esp_err_t saved_network_save(const wifi_credentials_t *creds)
 {
     nvs_handle_t nvs;
     esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &nvs);

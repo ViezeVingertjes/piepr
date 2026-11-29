@@ -3,7 +3,7 @@
 #include <stdbool.h>
 
 #include "setup_reason.h"
-#include "wifi_form.h"
+#include "wifi_credentials.h"
 
 /* A request for WiFi setup, made in normal mode and carried across the restart
  * that leads into the setup boot. It is lost on power-up and RST: those start

@@ -2,7 +2,7 @@
 
 #include <stdbool.h>
 
-#include "wifi_form.h"
+#include "wifi_credentials.h"
 
 /* The connection to the saved network, in normal mode: WiFi as a station. (Not
  * "wifi_station": the WiFi driver has functions of its own by that name.) */

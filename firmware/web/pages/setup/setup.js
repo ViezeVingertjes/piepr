@@ -108,7 +108,7 @@ function load(fresh) {
   /* A poll can drop while the hotspot is off-channel: retry until SCAN_POLLS. */
   function poll() {
     if (++polls > SCAN_POLLS) { failed(); return; }
-    setTimeout(function () { fetch("/api/state").then(check).catch(poll); }, SCAN_POLL_MS);
+    setTimeout(function () { fetch("/api/setup").then(check).catch(poll); }, SCAN_POLL_MS);
   }
   function check(r) {
     if (!r.ok) { throw new Error(r.status); }
@@ -124,7 +124,7 @@ function load(fresh) {
     });
   }
   scanning(true, "[[Looking for networks… (about 10 s)]]");
-  (fresh ? fetch("/api/scan", { method: "POST" }) : fetch("/api/state")).then(check).catch(failed);
+  (fresh ? fetch("/api/scan", { method: "POST" }) : fetch("/api/setup")).then(check).catch(failed);
 }
 
 /* The language link loads the other page. It takes along where we are, so that
@@ -189,4 +189,4 @@ if (kept && kept.step !== "step-network") {
 }
 load(!kept);
 /* Page activity keeps the device's setup window open while someone types. */
-setInterval(function () { fetch("/api/state").catch(function () {}); }, KEEPALIVE_MS);
+setInterval(function () { fetch("/api/setup").catch(function () {}); }, KEEPALIVE_MS);

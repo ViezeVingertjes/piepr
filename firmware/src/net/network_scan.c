@@ -9,6 +9,7 @@
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "setup_survey.h"
 
 #define SCAN_ATTEMPTS 5
 #define SCAN_RETRY_MS 1000 /* the driver refuses a scan while it is busy */

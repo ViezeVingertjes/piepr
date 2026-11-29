@@ -27,7 +27,7 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `src/net/hotspot.c` | The setup hotspot, on the quietest channel |
 | `src/net/network_scan.c` | Scans: the survey behind the setup page's list, and the quietest channel |
 | `src/net/wifi_driver.c` | Brings up the network stack and the WiFi driver, for the station or the hotspot |
-| `src/net/wifi_credentials.c` | The saved network (NVS, written by the setup portal) |
+| `src/net/saved_network.c` | The saved network (NVS, written by the setup portal) |
 | `src/ui/setup_button.c` | BOOT long-press, looked at on every UI tick (nothing on a board without a button) |
 | `src/setup/setup_portal.c` | The setup boot: hotspot, the setup page and its requests, the timeout |
 | `src/setup/setup_request.c` | A request for setup (button, recovery), carried across the restart into the setup boot |
@@ -39,7 +39,7 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `web/` | The pages, in the look of piepr.nl, written once in English. `pages/<name>/` is a page: its `.html` in sections, its `.css` and its scripts. `shared/` is what pages have in common: `layout.html` (what every page is), `html/`, `css/`, `js/` and `svg/`. `lang/nl.json` has the Dutch for every sentence marked `[[like this]]`. Limits, the port and names come from the firmware's headers (`[[@TCP_PORT]]`), never typed twice. `test/` tests the scripts that work things out (`node --test`). Built into the firmware in English and Dutch, each page one file, minified (comments and spare whitespace out) and gzipped; the rules are at the top of `scripts/build/web_pages.py` |
 | `lib/p1core/` | Plain C, the meter: `crc16`, `p1_framer`, `p1_ident` (the meter's type name, for the log), `p1_parse` (the values in a telegram: readings, power, voltage, current, gas), `p1_status` (what the reader knows at one moment) |
 | `lib/textcore/` | Plain C, text: `ascii.h` (digits, letters, hex), `utf8`, `json_escape`, `json_writer` |
-| `lib/setupcore/` | Plain C, WiFi setup: `wifi_form`, `captive_dns`, `channel_pick`, `setup_reason` (why setup started), `setup_networks` (the list of nearby networks), `setup_json` (the setup page's JSON) |
+| `lib/setupcore/` | Plain C, WiFi setup: `wifi_form`, `captive_dns`, `channel_pick`, `setup_reason` (why setup started), `setup_networks` (the list of nearby networks), `setup_survey` (a few scans averaged), `setup_json` (the setup page's JSON) |
 | `lib/webcore/` | Plain C, what the pages need: `lang_pick`, `status_json` (the status page's JSON) |
 | `lib/runcore/` | Plain C, the rules of normal running: `recovery` (when to offer WiFi setup again), `supervisor` (when to restart), `client_table` (who has a place on the telegram port) |
 | `test/` | Unity tests, a folder per library and in it one per module (`pio test -e native`) |
@@ -49,8 +49,13 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `dependencies.lock.<chip>` | Pinned component versions, one file per chip (`esp32c3`, `esp32s3`) |
 | `partitions.csv` | Flash layout, the same on every board: two firmware slots and the settings |
 
-Conventions: module name as function prefix (`tcp_server_*`), file-static state `s_`,
-constants `UPPER_CASE`. Format with `scripts/dev/format.sh`.
+Conventions: a file is named after its module, and what the module makes public starts
+with that name: functions (`tcp_server_start`), types (`client_table_t`) and constants
+(`SUPERVISOR_MIN_HEAP_BLOCK`). The values of a telegram, shared by all of `p1core`, are
+`p1_`. File-static state is `s_`, a type ends in `_t`. In `src/` a header is included
+with its folder (`"net/tcp_server.h"`), a library's by its name alone. Names stay clear
+of the WiFi driver's own (`wifi_station_*`, `wifi_scan_*`). Format with
+`scripts/dev/format.sh`.
 
 ## Flash a release (nothing to install)
 Open [piepr.nl/en/install](https://piepr.nl/en/install/) in Chrome or Edge on a

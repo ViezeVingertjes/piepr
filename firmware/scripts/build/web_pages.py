@@ -41,7 +41,7 @@ TAG = re.compile(r"</?(?:code|b)>")  # the tags a text may have
 PLACEHOLDER_OR_TAG = re.compile(r"\{\w+\}|" + TAG.pattern)
 # What the pages show of the firmware: a header, from the firmware folder, and its defines.
 FIRMWARE_VALUES = {
-    "lib/setupcore/include/wifi_form.h": ("WIFI_SSID_MAX_LEN", "WIFI_PASS_MIN_LEN", "WIFI_PASS_MAX_LEN"),
+    "lib/setupcore/include/wifi_credentials.h": ("WIFI_SSID_MAX_LEN", "WIFI_PASS_MIN_LEN", "WIFI_PASS_MAX_LEN"),
     "src/config.h": ("HOSTNAME", "TCP_PORT", "SETUP_AP_SSID"),
 }
 # Marked text lands inside HTML text, attributes and JavaScript strings alike.

@@ -23,7 +23,7 @@
 #include "net/tcp_server.h"
 #include "gen/version_gen.h"
 #include "net/station.h"
-#include "net/wifi_credentials.h"
+#include "net/saved_network.h"
 
 #define SUPERVISOR_PERIOD_S 5
 _Static_assert(SUPERVISOR_PERIOD_S < CONFIG_ESP_TASK_WDT_TIMEOUT_S,
@@ -204,7 +204,7 @@ void app_main(void)
     char setup_ssid[WIFI_SSID_MAX_LEN + 1];
     bool setup_requested = setup_request_take(&setup_reason, setup_ssid);
     wifi_credentials_t creds;
-    bool has_wifi = wifi_credentials_load(nvs_ok, &creds);
+    bool has_wifi = saved_network_load(nvs_ok, &creds);
     status_led_init();
     start_ui_tick();
 

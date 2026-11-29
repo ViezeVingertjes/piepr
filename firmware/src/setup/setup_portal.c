@@ -21,7 +21,7 @@
 #include "web/web.h"
 #include "net/network_scan.h"
 #include "net/hotspot.h"
-#include "net/wifi_credentials.h"
+#include "net/saved_network.h"
 #include "wifi_form.h"
 
 #define SCAN_TASK_STACK       4096
@@ -49,6 +49,7 @@ typedef struct {
     setup_network_t networks[SETUP_NETWORKS_MAX];
     size_t network_count;
     atomic_bool scanning;
+    char json[SETUP_JSON_MAX]; /* the answer being sent */
 } portal_t;
 
 /* ---- Setup boot: web form ---------------------------------------------- */
@@ -59,22 +60,16 @@ static void note_activity(void)
     atomic_store(&s_last_activity_us, esp_timer_get_time());
 }
 
-static esp_err_t handle_state(httpd_req_t *req)
+/* What the page asks for; SETUP_JSON_MAX fits anything there is to say. */
+static esp_err_t handle_setup(httpd_req_t *req)
 {
     note_activity();
-    char *json = malloc(SETUP_JSON_MAX);
-    if (json == NULL) {
-        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
-    }
-    const portal_t *portal = req->user_ctx;
+    portal_t *portal = req->user_ctx;
     bool scanning = atomic_load(&portal->scanning);
     size_t len = setup_json(portal->reason, portal->reason_ssid, portal->networks,
-                            scanning ? 0 : portal->network_count, scanning, json, SETUP_JSON_MAX);
-    esp_err_t err =
-        len > 0 ? web_send(req, HTTPD_200, "application/json", json, len)
-                : httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "State too large");
-    free(json);
-    return err;
+                            scanning ? 0 : portal->network_count, scanning, portal->json,
+                            sizeof(portal->json));
+    return web_send(req, HTTPD_200, "application/json", portal->json, len);
 }
 
 /* A failed survey keeps the previous list. */
@@ -86,7 +81,7 @@ static void scan_task(void *arg)
     vTaskDelete(NULL);
 }
 
-/* Starts a scan (unless one is running); the page polls /api/state until
+/* Starts a scan (unless one is running); the page polls /api/setup until
  * "scanning" is false. */
 static esp_err_t handle_scan(httpd_req_t *req)
 {
@@ -97,7 +92,7 @@ static esp_err_t handle_scan(httpd_req_t *req)
         atomic_store(&portal->scanning, false);
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Out of memory");
     }
-    return handle_state(req);
+    return handle_setup(req);
 }
 
 static esp_err_t handle_form(httpd_req_t *req)
@@ -130,7 +125,7 @@ static esp_err_t handle_save(httpd_req_t *req)
     if (wifi_form_parse(body, received, &creds) != WIFI_FORM_OK) {
         return web_send_page(req, HTTPD_400, &WEB_PAGE_INVALID);
     }
-    esp_err_t err = wifi_credentials_save(&creds);
+    esp_err_t err = saved_network_save(&creds);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "saving failed: %s", esp_err_to_name(err));
         return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "Saving failed");
@@ -161,7 +156,7 @@ static void start_http_server(portal_t *portal)
     const httpd_uri_t uris[] = {
         { .uri = "/", .method = HTTP_GET, .handler = handle_form },
         { .uri = "/save", .method = HTTP_POST, .handler = handle_save },
-        { .uri = "/api/state", .method = HTTP_GET, .handler = handle_state, .user_ctx = portal },
+        { .uri = "/api/setup", .method = HTTP_GET, .handler = handle_setup, .user_ctx = portal },
         { .uri = "/api/scan", .method = HTTP_POST, .handler = handle_scan, .user_ctx = portal },
         { .uri = "/*", .method = HTTP_GET, .handler = handle_redirect, .user_ctx = portal },
     };
