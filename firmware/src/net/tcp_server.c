@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "client_table.h"
 #include "config.h"
 #include "sdkconfig.h"
 #include "esp_log.h"
@@ -15,9 +16,9 @@
 
 /*
  * Robustness rules:
- *  - Fixed client table, no allocation per client. Only the server task
- *    writes .fd and closes sockets; broadcast() only sends and marks a slot
- *    .send_failed, both under s_lock.
+ *  - Fixed client table (client_table.h), no allocation per client. Only the
+ *    server task fills and frees slots and closes sockets; broadcast() only
+ *    sends and marks a slot failed, both under s_lock.
  *  - Sockets are closed with SO_LINGER {1,0} (abort/RST): close() never waits
  *    for a FIN to be queued, and it is never called while holding s_lock.
  *  - Clients only read. Any payload a client sends gets it disconnected (stops
@@ -40,37 +41,19 @@ _Static_assert(TCP_MAX_CLIENTS + 1 <= CONFIG_LWIP_MAX_SOCKETS,
 
 static const char *TAG = LOG_TAG_TCP;
 
-typedef struct {
-    int fd;              /* -1 = free */
-    bool send_failed;    /* a broadcast could not be sent in full; server task closes it */
-    int send_result;     /* bytes of that broadcast sent, or -errno */
-    bool half_closed;    /* client sent FIN: keep sending, stop reading */
-    uint32_t accept_seq; /* order of acceptance; the lowest is the oldest */
-} client_t;
-
-static client_t s_clients[TCP_MAX_CLIENTS];
 static SemaphoreHandle_t s_lock;
+static client_slot_t s_slots[TCP_MAX_CLIENTS];
+/* Under s_lock; the server task reads .fd and .half_closed without it. */
+static client_table_t s_table;
 static int s_listen_fd = -1;
-static uint32_t s_accept_seq; /* server task only */
-
-static int count_active_locked(void)
-{
-    int n = 0;
-    for (int i = 0; i < TCP_MAX_CLIENTS; i++) {
-        if (s_clients[i].fd >= 0 && !s_clients[i].send_failed) {
-            n++;
-        }
-    }
-    return n;
-}
 
 /* Server task only. Frees the slot under the lock, closes outside it. */
 static void close_client(int i, const char *why)
 {
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    int fd = s_clients[i].fd;
-    s_clients[i] = (client_t){ .fd = -1 };
-    int n = count_active_locked();
+    int fd = s_slots[i].fd;
+    client_table_clear(&s_table, i);
+    int n = (int)client_table_active(&s_table);
     xSemaphoreGive(s_lock);
 
     close(fd); /* SO_LINGER {1,0}: aborts immediately */
@@ -82,8 +65,8 @@ static void close_client(int i, const char *why)
 static bool send_failure(int i, int *result)
 {
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    bool failed = s_clients[i].fd >= 0 && s_clients[i].send_failed;
-    *result = s_clients[i].send_result;
+    bool failed = s_slots[i].fd >= 0 && s_slots[i].send_failed;
+    *result = s_slots[i].send_result;
     xSemaphoreGive(s_lock);
     return failed;
 }
@@ -91,7 +74,7 @@ static bool send_failure(int i, int *result)
 static void close_all_clients(const char *why)
 {
     for (int i = 0; i < TCP_MAX_CLIENTS; i++) {
-        if (s_clients[i].fd >= 0) {
+        if (s_slots[i].fd >= 0) {
             close_client(i, why);
         }
     }
@@ -143,30 +126,6 @@ static void configure_client(int fd)
     setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &on, sizeof(on));
 }
 
-/* Server task only (reads .fd without the lock). */
-static int free_slot(void)
-{
-    for (int i = 0; i < TCP_MAX_CLIENTS; i++) {
-        if (s_clients[i].fd < 0) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-/* Server task only; all slots in use. Unsigned subtraction keeps the order
- * correct when s_accept_seq wraps around. */
-static int oldest_slot(void)
-{
-    int oldest = 0;
-    for (int i = 1; i < TCP_MAX_CLIENTS; i++) {
-        if ((int32_t)(s_clients[i].accept_seq - s_clients[oldest].accept_seq) < 0) {
-            oldest = i;
-        }
-    }
-    return oldest;
-}
-
 static void handle_accept(void)
 {
     struct sockaddr_in peer;
@@ -189,14 +148,14 @@ static void handle_accept(void)
 
     /* Full: make room by evicting the oldest client, so leftover readers can't
      * lock out a (re)connecting Home Assistant. */
-    int slot = free_slot();
+    int slot = client_table_free_slot(&s_table);
     if (slot < 0) {
-        slot = oldest_slot();
+        slot = client_table_oldest(&s_table);
         close_client(slot, "evicted (oldest)");
     }
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    s_clients[slot] = (client_t){ .fd = fd, .accept_seq = s_accept_seq++ };
-    int n = count_active_locked();
+    client_table_put(&s_table, slot, fd);
+    int n = (int)client_table_active(&s_table);
     xSemaphoreGive(s_lock);
     ESP_LOGI(TAG, "client %s connected (%d/%d)", ip, n, TCP_MAX_CLIENTS);
 }
@@ -204,14 +163,14 @@ static void handle_accept(void)
 static void handle_client_readable(int i)
 {
     uint8_t byte;
-    int r = recv(s_clients[i].fd, &byte, 1, MSG_DONTWAIT);
+    int r = recv(s_slots[i].fd, &byte, 1, MSG_DONTWAIT);
     if (r > 0) {
         close_client(i, "sent data (not allowed), disconnected");
     } else if (r == 0) {
         /* Half-close: the client can still read. Linux doesn't answer keepalive
          * probes after a half-close, so keepalive drops it while the meter is
          * silent - intended, or a dead one would keep its slot. */
-        s_clients[i].half_closed = true;
+        s_slots[i].half_closed = true;
     } else if (errno != EAGAIN && errno != EWOULDBLOCK) {
         close_client(i, "disconnected");
     }
@@ -249,12 +208,12 @@ static void server_task(void *arg)
         FD_SET(s_listen_fd, &rfds);
         int maxfd = s_listen_fd;
         for (int i = 0; i < TCP_MAX_CLIENTS; i++) {
-            int fd = s_clients[i].fd;
+            int fd = s_slots[i].fd;
             if (fd < 0) {
                 continue;
             }
             FD_SET(fd, &efds);
-            if (!s_clients[i].half_closed) {
+            if (!s_slots[i].half_closed) {
                 FD_SET(fd, &rfds);
             }
             if (fd > maxfd) {
@@ -281,7 +240,7 @@ static void server_task(void *arg)
 
         /* Clients first: handle_accept() may fill a slot whose new fd is not in rfds. */
         for (int i = 0; i < TCP_MAX_CLIENTS; i++) {
-            int fd = s_clients[i].fd;
+            int fd = s_slots[i].fd;
             if (fd >= 0 && FD_ISSET(fd, &efds)) {
                 int so_error = 0;
                 socklen_t optlen = sizeof(so_error);
@@ -302,9 +261,7 @@ void tcp_server_start(void)
 {
     s_lock = xSemaphoreCreateMutex();
     configASSERT(s_lock);
-    for (int i = 0; i < TCP_MAX_CLIENTS; i++) {
-        s_clients[i] = (client_t){ .fd = -1 };
-    }
+    client_table_init(&s_table, s_slots, TCP_MAX_CLIENTS);
     BaseType_t ok = xTaskCreate(server_task, "tcp_server", TCP_SERVER_TASK_STACK, NULL,
                                 TCP_SERVER_TASK_PRIO, NULL);
     configASSERT(ok == pdPASS);
@@ -314,13 +271,13 @@ void tcp_server_broadcast(const uint8_t *data, size_t len)
 {
     xSemaphoreTake(s_lock, portMAX_DELAY);
     for (int i = 0; i < TCP_MAX_CLIENTS; i++) {
-        if (s_clients[i].fd < 0 || s_clients[i].send_failed) {
+        if (s_slots[i].fd < 0 || s_slots[i].send_failed) {
             continue;
         }
-        int n = send(s_clients[i].fd, data, len, MSG_DONTWAIT);
+        int n = send(s_slots[i].fd, data, len, MSG_DONTWAIT);
         if (n != (int)len) {
-            s_clients[i].send_failed = true; /* stream broken; the server task closes it */
-            s_clients[i].send_result = n < 0 ? -errno : n;
+            /* The stream is broken; the server task closes it. */
+            client_table_mark_failed(&s_table, i, n < 0 ? -errno : n);
         }
     }
     xSemaphoreGive(s_lock);
@@ -329,7 +286,7 @@ void tcp_server_broadcast(const uint8_t *data, size_t len)
 int tcp_server_client_count(void)
 {
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    int n = count_active_locked();
+    int n = (int)client_table_active(&s_table);
     xSemaphoreGive(s_lock);
     return n;
 }
