@@ -1,17 +1,17 @@
-#include "status_page.h"
+#include "web/status_page.h"
 
 #include "config.h"
 #include "sdkconfig.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "esp_timer.h"
-#include "mdns_announce.h"
-#include "p1_reader.h"
+#include "net/mdns_announce.h"
+#include "meter/p1_reader.h"
 #include "status_json.h"
-#include "tcp_server.h"
-#include "version_gen.h"
-#include "web.h"
-#include "wifi.h"
+#include "net/tcp_server.h"
+#include "gen/version_gen.h"
+#include "web/web.h"
+#include "net/wifi.h"
 
 _Static_assert(TCP_MAX_CLIENTS + 1 + HTTP_MAX_CLIENTS + HTTPD_OWN_SOCKETS <=
                    CONFIG_LWIP_MAX_SOCKETS,

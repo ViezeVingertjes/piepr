@@ -1,4 +1,4 @@
-#include "p1_reader.h"
+#include "meter/p1_reader.h"
 
 #include <stdbool.h>
 #include <string.h>
@@ -17,8 +17,8 @@
 #include "p1_framer.h"
 #include "p1_ident.h"
 #include "p1_parse.h"
-#include "status_led.h"
-#include "tcp_server.h"
+#include "ui/status_led.h"
+#include "net/tcp_server.h"
 
 /* Results are counted and logged once per STATS_PERIOD_S, never per event: an
  * unplugged cable gives a continuous break condition, a noisy line many bad frames.

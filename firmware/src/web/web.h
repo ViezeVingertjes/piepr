@@ -22,7 +22,7 @@ typedef struct {
 } web_page_t;
 
 /* One WEB_PAGE_<NAME> per page in web/, written at build time (scripts/gen_web.py). */
-#include "web_pages_gen.h"
+#include "gen/web_pages_gen.h"
 
 /* Starts a web server on HTTP_PORT with these handlers; `config` holds what is
  * particular to it. On an error nothing is left running. */

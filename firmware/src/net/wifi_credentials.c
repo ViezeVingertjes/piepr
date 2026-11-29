@@ -1,4 +1,4 @@
-#include "wifi_credentials.h"
+#include "net/wifi_credentials.h"
 
 #include <string.h>
 

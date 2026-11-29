@@ -1,4 +1,4 @@
-#include "web.h"
+#include "web/web.h"
 
 #include <stdbool.h>
 #include <string.h>
@@ -7,7 +7,7 @@
 #include "esp_log.h"
 #include "lang_pick.h"
 
-#include "web_pages_gen.inc"
+#include "gen/web_pages_gen.inc"
 
 #define ACCEPT_LANGUAGE_MAX 96 /* the start of the header is what decides */
 #define LANG_QUERY_MAX      16 /* "lang=nl"; a longer query is none of ours */

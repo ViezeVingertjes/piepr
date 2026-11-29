@@ -12,7 +12,7 @@
 /* Network */
 #define HOSTNAME          "piepr"
 #define TCP_PORT          8088
-#define TCP_MAX_CLIENTS   5  /* a 6th replaces the longest-connected (see tcp_server.c) */
+#define TCP_MAX_CLIENTS   5  /* a 6th replaces the longest-connected (see net/tcp_server.c) */
 #define HTTP_PORT         80 /* the status page; in setup mode the setup page */
 #define HTTP_MAX_CLIENTS  3  /* browsers at once on the status page */
 #define HTTPD_OWN_SOCKETS 3  /* a web server's own: listener, control socket, one spare */

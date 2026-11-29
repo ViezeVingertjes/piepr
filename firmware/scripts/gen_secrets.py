@@ -1,4 +1,4 @@
-# PlatformIO pre-build script: secrets.ini -> src/secrets_gen.h
+# PlatformIO pre-build script: secrets.ini -> src/gen/secrets_gen.h
 #   setup_pass: password of the setup hotspot, 8-63 bytes (WiFi itself is set up
 #               from a phone and saved on the device)
 # Read directly (no SCons flag parsing), so any characters are allowed.
@@ -34,7 +34,7 @@ def read_secrets(path):
 
 v = read_secrets(SECRETS)
 write_if_changed(
-    os.path.join(PROJECT, "src", "secrets_gen.h"),
+    os.path.join(PROJECT, "src", "gen", "secrets_gen.h"),
     "/* Generated from secrets.ini by scripts/gen_secrets.py - do not edit or commit. */\n"
     "#pragma once\n"
     "#define SETUP_PASS " + c_string(v["setup_pass"]) + "\n",

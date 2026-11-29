@@ -1,12 +1,12 @@
-#include "status_led.h"
+#include "ui/status_led.h"
 
 #include <stdatomic.h>
 
 #include "config.h"
 #include "driver/gpio.h"
 #include "esp_timer.h"
-#include "setup_button.h"
-#include "wifi.h"
+#include "ui/setup_button.h"
+#include "net/wifi.h"
 
 #define SLOW_BLINK_TICKS   (250 / UI_TICK_MS) /* 2 Hz: looking for WiFi */
 #define DOUBLE_BLINK_TICKS (125 / UI_TICK_MS) /* setup: on-off-on, then a pause */

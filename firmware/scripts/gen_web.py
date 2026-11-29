@@ -1,7 +1,7 @@
 # PlatformIO pre-build script: web/ -> the pages as C arrays (gzipped, in English
 # and Dutch). Page "setup" becomes WEB_PAGE_SETUP: defined in
-# src/web_pages_gen.inc, which only src/web.c includes, and declared in
-# src/web_pages_gen.h, for src/web.h. The work is done by web_pages.py; a problem
+# src/gen/web_pages_gen.inc, which only src/web/web.c includes, and declared in
+# src/gen/web_pages_gen.h, for src/web/web.h. The work is done by web_pages.py; a problem
 # in web/ stops the build with its message.
 import os
 import sys
@@ -42,5 +42,5 @@ for name, versions in pages.items():
         "};\n" % ((page.upper(),) + (page,) * 4)
     )
     declared.append("extern const web_page_t WEB_PAGE_%s;\n" % page.upper())
-write_if_changed(os.path.join(PROJECT, "src", "web_pages_gen.inc"), "\n".join(defined))
-write_if_changed(os.path.join(PROJECT, "src", "web_pages_gen.h"), "".join(declared))
+write_if_changed(os.path.join(PROJECT, "src", "gen", "web_pages_gen.inc"), "\n".join(defined))
+write_if_changed(os.path.join(PROJECT, "src", "gen", "web_pages_gen.h"), "".join(declared))

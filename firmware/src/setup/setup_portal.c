@@ -1,4 +1,4 @@
-#include "setup_portal.h"
+#include "setup/setup_portal.h"
 
 #include <stdatomic.h>
 #include <stdio.h>
@@ -20,10 +20,10 @@
 #include "freertos/task.h"
 #include "lwip/sockets.h"
 #include "setup_state.h"
-#include "status_led.h"
-#include "web.h"
-#include "wifi.h"
-#include "wifi_credentials.h"
+#include "ui/status_led.h"
+#include "web/web.h"
+#include "net/wifi.h"
+#include "net/wifi_credentials.h"
 #include "wifi_form.h"
 
 #define REQUEST_MAGIC         0x50315334u /* "P1S4": bump when setup_request_t changes */

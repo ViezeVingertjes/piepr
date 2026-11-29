@@ -14,12 +14,13 @@ def c_string(text):
 
 def write_if_changed(path, content, mode=None):
     """Rewrites `path` (text or bytes) only when its content changes, so builds
-    stay incremental."""
+    stay incremental; its folder is made when it isn't there yet."""
     binary = isinstance(content, bytes)
     if os.path.exists(path):
         with open(path, "rb" if binary else "r", encoding=None if binary else "utf-8") as f:
             if f.read() == content:
                 return
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "wb" if binary else "w", encoding=None if binary else "utf-8") as f:
         f.write(content)
     if mode is not None:

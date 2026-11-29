@@ -1,4 +1,4 @@
-#include "setup_button.h"
+#include "ui/setup_button.h"
 
 #include "config.h"
 #include "esp_log.h"
@@ -10,7 +10,7 @@ static const char *TAG = LOG_TAG_BUTTON;
 #include <stdbool.h>
 
 #include "driver/gpio.h"
-#include "setup_portal.h"
+#include "setup/setup_portal.h"
 
 #define HOLD_TICKS (SETUP_HOLD_S * 1000 / UI_TICK_MS)
 

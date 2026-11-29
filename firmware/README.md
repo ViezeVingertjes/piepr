@@ -122,16 +122,16 @@ device retries the saved network. A temporary outage needs no action.
 | `src/main.c` | Start-up (normal or setup boot); supervisor (heartbeat, restarts) |
 | `src/config.h` | Tunables: hostname, port, limits, timings (recovery thresholds: `lib/runcore/include/recovery.h`) |
 | `src/board.h`, `src/boards/` | The board being built (from its env in `platformio.ini`): pins, LED, setup button |
-| `src/p1_reader.c` | UART on the board's P1 pin (inverted) → framer → broadcast, then the values for the status page; per-minute stats |
-| `src/tcp_server.c` | TCP server: client slots (oldest evicted when full), non-blocking sends |
-| `src/wifi.c` | Station with back-off and recovery counters; setup hotspot; scans |
-| `src/wifi_credentials.c` | The saved network (NVS, written by the setup portal) |
-| `src/setup_button.c` | BOOT long-press, polled from the LED tick (nothing on a board without a button) |
-| `src/setup_portal.c` | Setup request/restart; setup boot: hotspot, web form, captive DNS, timeout |
-| `src/status_page.c` | Normal mode: web server with the status page and `/api/status` |
-| `src/web.c` | What both web servers share: the built pages, the language choice, sending |
-| `src/mdns_announce.c` | mDNS hostname + service |
-| `src/status_led.c` | LED patterns; 125 ms tick also polls the button |
+| `src/meter/p1_reader.c` | UART on the board's P1 pin (inverted) → framer → broadcast, then the values for the status page; per-minute stats |
+| `src/net/tcp_server.c` | TCP server: client slots (oldest evicted when full), non-blocking sends |
+| `src/net/wifi.c` | Station with back-off and recovery counters; setup hotspot; scans |
+| `src/net/wifi_credentials.c` | The saved network (NVS, written by the setup portal) |
+| `src/ui/setup_button.c` | BOOT long-press, polled from the LED tick (nothing on a board without a button) |
+| `src/setup/setup_portal.c` | Setup request/restart; setup boot: hotspot, web form, captive DNS, timeout |
+| `src/web/status_page.c` | Normal mode: web server with the status page and `/api/status` |
+| `src/web/web.c` | What both web servers share: the built pages, the language choice, sending |
+| `src/net/mdns_announce.c` | mDNS hostname + service |
+| `src/ui/status_led.c` | LED patterns; 125 ms tick also polls the button |
 | `web/` | The pages, in the look of piepr.nl, written once in English: text marked `[[like this]]` is translated with `nl.json`; the head, stylesheets, pulse line and script helpers they share live in `parts/`. Built into the firmware in English and Dutch, minified (comments and spare whitespace out) and gzipped |
 | `lib/p1core/` | Plain C, the meter: `crc16`, `p1_framer`, `p1_ident` (the meter's type name, for the log), `p1_parse` (the values in a telegram: readings, power, voltage, current, gas), `p1_status` (what the reader knows at one moment) |
 | `lib/textcore/` | Plain C, text: `json_escape`, `json_writer` |

@@ -1,4 +1,4 @@
-#include "wifi.h"
+#include "net/wifi.h"
 
 #include <stdatomic.h>
 #include <stdio.h>
@@ -14,7 +14,7 @@
 #include "setup_state.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "secrets_gen.h"
+#include "gen/secrets_gen.h"
 
 _Static_assert(WIFI_SSID_MAX_LEN <= MAX_SSID_LEN && WIFI_PASS_MAX_LEN < MAX_PASSPHRASE_LEN,
                "wifi_form limits must fit the ESP-IDF config fields");

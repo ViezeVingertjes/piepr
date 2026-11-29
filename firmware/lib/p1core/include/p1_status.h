@@ -1,7 +1,7 @@
 #pragma once
 
 /* What is known about the meter at one moment: how many telegrams arrived and
- * the values in the last valid one. Filled in by the reader (src/p1_reader.c). */
+ * the values in the last valid one. Filled in by the reader (src/meter/p1_reader.c). */
 
 #include <stdbool.h>
 #include <stdint.h>
