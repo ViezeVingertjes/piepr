@@ -32,7 +32,7 @@ jobs:
       - name: Build scripts
         run: python3 -m unittest discover -s firmware/scripts/build -v
       - name: Simulator
-        run: python3 -m unittest discover -s tools -v
+        run: python3 -m unittest discover -s tools/p1sim -v
 
   format:
     name: Formatting

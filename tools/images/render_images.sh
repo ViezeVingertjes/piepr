@@ -2,12 +2,12 @@
 # Turns the editable images (assets/src, hardware/src) into the published ones
 # next to them, with all text converted to outlines, so they look the same on a
 # machine without the Ubuntu font.
-#   tools/render_images.sh
+#   tools/images/render_images.sh
 # Needs Linux with Chromium (or set $CHROME), pdftocairo (poppler-utils), perl and
 # the Ubuntu and Ubuntu Mono fonts.
 set -euo pipefail
 
-root="$(cd "$(dirname "$0")/.." && pwd)"
+root="$(cd "$(dirname "$0")/../.." && pwd)"
 chrome="${CHROME:-chromium}"
 
 for tool in "$chrome" pdftocairo perl; do

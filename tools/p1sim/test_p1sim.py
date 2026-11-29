@@ -1,4 +1,4 @@
-"""Tests for p1sim.py. Run: python3 -m unittest discover -s tools"""
+"""Tests for p1sim.py. Run: python3 -m unittest discover -s tools/p1sim"""
 import pathlib
 import re
 import socket
@@ -7,7 +7,7 @@ import unittest
 
 import p1sim
 
-FIRMWARE = pathlib.Path(__file__).parent.parent / "firmware"
+FIRMWARE = pathlib.Path(__file__).parents[2] / "firmware"
 SEED = FIRMWARE / "fuzz/seeds/p1_framer/v5_telegram"
 
 

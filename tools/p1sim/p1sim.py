@@ -4,7 +4,7 @@
     p1sim.py --tcp      serve telegrams on port 8088, like a Piepr does
     p1sim.py --stdout   print them
 
-See firmware/docs/simulator.md. Needs Python 3.9 or newer and nothing else.
+See README.md in this folder. Needs Python 3.9 or newer and nothing else.
 """
 from __future__ import annotations
 

@@ -98,7 +98,7 @@ meter? Laat het weten met een
 | [`hardware/`](hardware) | De bouwgids, de aansluitschema's en de [printplaat](hardware/pcb) |
 | [`firmware/`](firmware) | De firmware (ESP-IDF), met tests en fuzzers |
 | [`assets/`](assets) | Het logo en de afbeeldingen |
-| [`tools/`](tools) | Een [nepmeter](firmware/docs/simulator.md) om mee te testen (in het Engels) en het script dat de afbeeldingen maakt |
+| [`tools/`](tools) | Een [nepmeter](tools/p1sim) om mee te testen (in het Engels) en het script dat de afbeeldingen maakt |
 
 ## Licentie
 

@@ -86,7 +86,7 @@ meter? Open a [meter report](https://github.com/ViezeVingertjes/piepr/issues/new
 | [`hardware/`](hardware) | Build guide, wiring diagrams and the [circuit board](hardware/pcb) |
 | [`firmware/`](firmware) | ESP-IDF firmware, tests and fuzzers |
 | [`assets/`](assets) | Logo and images |
-| [`tools/`](tools) | A [pretend meter](firmware/docs/simulator.md) for testing, and the image script |
+| [`tools/`](tools) | A [pretend meter](tools/p1sim) for testing, and the image script |
 
 ## License
 

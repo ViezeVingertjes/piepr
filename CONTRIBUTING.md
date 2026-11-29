@@ -35,9 +35,9 @@ versions lay the code out differently.
 Outside `firmware/`:
 
 ```bash
-python3 -m unittest discover -s tools              # tests of the pretend meter
+python3 -m unittest discover -s tools/p1sim        # tests of the pretend meter
 python3 -m unittest discover -s firmware/scripts/build   # tests of the build steps
-tools/render_images.sh                             # after editing an image in a src/ folder (Linux)
+tools/images/render_images.sh                      # after editing an image in a src/ folder (Linux)
 ```
 
 The images are edited in `assets/src/` and `hardware/src/`; the script turns their
