@@ -31,11 +31,14 @@ _Static_assert(SUPERVISOR_PERIOD_S < CONFIG_ESP_TASK_WDT_TIMEOUT_S,
 
 static const char *TAG = LOG_TAG_MAIN;
 
-/* Never boot-loops on NVS: erase and retry on any error, else run without it. */
+/* Never boot-loops on NVS: when it can't be opened it is erased and opened again,
+ * and if that fails too the device runs without it. Out of memory is the one
+ * error that says nothing about what is stored: then nothing is erased, and the
+ * saved network is still there after the restart that follows. */
 static bool nvs_init(void)
 {
     esp_err_t err = nvs_flash_init();
-    if (err != ESP_OK) {
+    if (err != ESP_OK && err != ESP_ERR_NO_MEM) {
         ESP_LOGW(TAG, "nvs init failed (%s), erasing", esp_err_to_name(err));
         nvs_flash_erase();
         err = nvs_flash_init();

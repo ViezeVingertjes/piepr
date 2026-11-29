@@ -40,6 +40,10 @@ CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 # The bootloader can fall back to the previous firmware slot when a newly
 # installed one doesn't start (see partitions.csv). The bootloader itself is
 # only ever written over USB, so this is switched on before it is needed.
+# For whoever adds updates over the air: with this on, a newly installed firmware
+# has to confirm itself (esp_ota_mark_app_valid_cancel_rollback(), once it knows
+# it runs well), or the next restart goes back to the old one. Firmware written
+# over USB has nothing to confirm; calling it there logs an error.
 CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 
 # Log: ESP-IDF's components and the bootloader only speak up when something is

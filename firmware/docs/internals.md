@@ -32,3 +32,5 @@ without anyone looking at it.
   parsing is unit-tested and fuzzed. Name and password are stored as one record (a
   power cut can't mix old and new). A BOOT button stuck at start-up is ignored.
 - Task watchdog (10 s) on the reader, server and supervisor: a hang reboots.
+- Settings (NVS): if they can't be opened they are erased, and if that fails the
+  device runs without them; running out of memory while opening erases nothing.
