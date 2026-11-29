@@ -10,7 +10,7 @@ static const char *TAG = LOG_TAG_BUTTON;
 #include <stdbool.h>
 
 #include "driver/gpio.h"
-#include "setup/setup_portal.h"
+#include "setup/setup_request.h"
 
 #define HOLD_TICKS (SETUP_HOLD_S * 1000 / UI_TICK_MS)
 
@@ -39,7 +39,7 @@ void setup_button_poll(void)
         s_armed = true;
         s_held_ticks = 0;
     } else if (s_armed && ++s_held_ticks == HOLD_TICKS) {
-        setup_portal_request(SETUP_REASON_NONE, NULL);
+        setup_request_restart(SETUP_REASON_NONE, NULL);
     }
 }
 

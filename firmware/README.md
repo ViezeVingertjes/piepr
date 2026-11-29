@@ -29,7 +29,9 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `src/net/wifi_driver.c` | Brings up the network stack and the WiFi driver, for the station or the hotspot |
 | `src/net/wifi_credentials.c` | The saved network (NVS, written by the setup portal) |
 | `src/ui/setup_button.c` | BOOT long-press, polled from the LED tick (nothing on a board without a button) |
-| `src/setup/setup_portal.c` | Setup request/restart; setup boot: hotspot, web form, captive DNS, timeout |
+| `src/setup/setup_portal.c` | The setup boot: hotspot, the setup page and its requests, the timeout |
+| `src/setup/setup_request.c` | A request for setup (button, recovery), carried across the restart into the setup boot |
+| `src/setup/captive.c` | What makes a phone open the page by itself: the hotspot's DHCP options and a DNS that answers every name |
 | `src/web/status_page.c` | Normal mode: web server with the status page and `/api/status` ([status API](docs/status-api.md)) |
 | `src/web/web.c` | What both web servers share: the built pages, the language choice, sending |
 | `src/net/mdns_announce.c` | mDNS hostname + service |

@@ -17,6 +17,7 @@
 #include "setup_reason.h"
 #include "ui/setup_button.h"
 #include "setup/setup_portal.h"
+#include "setup/setup_request.h"
 #include "ui/status_led.h"
 #include "web/status_page.h"
 #include "net/tcp_server.h"
@@ -71,7 +72,7 @@ static bool check_recovery(const char *ssid)
     if (reason != SETUP_REASON_NONE) {
         ESP_LOGW(TAG, "recovery (%s) for \"%s\": starting WiFi setup", setup_reason_name(reason),
                  ssid);
-        setup_portal_request(reason, ssid);
+        setup_request_restart(reason, ssid);
     }
     return reason != SETUP_REASON_NONE || station_ever_connected();
 }
@@ -183,14 +184,16 @@ void app_main(void)
                   (int)reset);
 
     bool nvs_ok = nvs_init();
-    bool setup_requested = setup_portal_requested();
+    setup_reason_t setup_reason;
+    char setup_ssid[WIFI_SSID_MAX_LEN + 1];
+    bool setup_requested = setup_request_take(&setup_reason, setup_ssid);
     wifi_credentials_t creds;
     bool has_wifi = wifi_credentials_load(nvs_ok, &creds);
     status_led_init();
 
     /* The setup portal needs NVS to store what the user enters. */
     if (nvs_ok && (setup_requested || !has_wifi)) {
-        setup_portal_run(has_wifi);
+        setup_portal_run(has_wifi, setup_reason, setup_ssid);
     }
 
     /* Without NVS this runs unconnected; the supervisor then restarts every
