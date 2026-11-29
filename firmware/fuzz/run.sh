@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds and runs one libFuzzer target against lib/p1core + lib/portalcore.
+# Builds and runs one libFuzzer target against the libraries in lib/.
 #   fuzz/run.sh <target> [seconds=30]     a target is a fuzz_<target>.c file here
 # Needs clang. Findings (crash-*/leak-*) are written to fuzz/build/.
 set -euo pipefail
@@ -16,9 +16,12 @@ corpus="$build/corpus/$target"
 mkdir -p "$build" "$corpus"
 cp -n "$here/seeds/$target/"* "$corpus/" 2>/dev/null || true
 
+includes=()
+for dir in "$root"/lib/*/include; do
+    includes+=(-I"$dir")
+done
 clang -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all \
-    -I"$root/lib/p1core/include" -I"$root/lib/portalcore/include" \
-    "$root"/lib/p1core/src/*.c "$root"/lib/portalcore/src/*.c \
+    "${includes[@]}" "$root"/lib/*/src/*.c \
     "$here/fuzz_$target.c" -o "$build/fuzz_$target"
 
 cd "$build"

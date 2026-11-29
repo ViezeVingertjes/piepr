@@ -120,7 +120,7 @@ device retries the saved network. A temporary outage needs no action.
 | Path | Contents |
 |---|---|
 | `src/main.c` | Start-up (normal or setup boot); supervisor (heartbeat, restarts) |
-| `src/config.h` | Tunables: hostname, port, limits, timings (recovery thresholds: `lib/portalcore/include/recovery.h`) |
+| `src/config.h` | Tunables: hostname, port, limits, timings (recovery thresholds: `lib/runcore/include/recovery.h`) |
 | `src/board.h`, `src/boards/` | The board being built (from its env in `platformio.ini`): pins, LED, setup button |
 | `src/p1_reader.c` | UART on the board's P1 pin (inverted) → framer → broadcast, then the values for the status page; per-minute stats |
 | `src/tcp_server.c` | TCP server: client slots (oldest evicted when full), non-blocking sends |
@@ -133,9 +133,12 @@ device retries the saved network. A temporary outage needs no action.
 | `src/mdns_announce.c` | mDNS hostname + service |
 | `src/status_led.c` | LED patterns; 125 ms tick also polls the button |
 | `web/` | The pages, in the look of piepr.nl, written once in English: text marked `[[like this]]` is translated with `nl.json`; the head, stylesheets, pulse line and script helpers they share live in `parts/`. Built into the firmware in English and Dutch, minified (comments and spare whitespace out) and gzipped |
-| `lib/p1core/` | Pure C: `crc16`, `p1_framer`, `p1_ident` (the meter's type name, for the log), `p1_parse` (the values in a telegram: readings, power, voltage, current, gas), `p1_status` (what the reader knows at one moment) |
-| `lib/portalcore/` | Pure C: `wifi_form`, `captive_dns`, `channel_pick`, `json_escape`, `json_writer`, `lang_pick`, `setup_state` (network list, page JSON), `status_json` (the status page's JSON), `recovery` |
-| `test/` | Unity tests, one folder per module (`pio test -e native`) |
+| `lib/p1core/` | Plain C, the meter: `crc16`, `p1_framer`, `p1_ident` (the meter's type name, for the log), `p1_parse` (the values in a telegram: readings, power, voltage, current, gas), `p1_status` (what the reader knows at one moment) |
+| `lib/textcore/` | Plain C, text: `json_escape`, `json_writer` |
+| `lib/setupcore/` | Plain C, WiFi setup: `wifi_form`, `captive_dns`, `channel_pick`, `setup_state` (network list, page JSON) |
+| `lib/webcore/` | Plain C, what the pages need: `lang_pick`, `status_json` (the status page's JSON) |
+| `lib/runcore/` | Plain C, the rules of normal running: `recovery` |
+| `test/` | Unity tests, a folder per library and in it one per module (`pio test -e native`) |
 | `fuzz/` | libFuzzer harnesses: `fuzz/run.sh <target> [seconds]` |
 | `scripts/` | Build steps: `gen_secrets.py`, `gen_version.py`, `gen_web.py` (with `web_pages.py`, `web_minify.py` and their tests), `gen_common.py`, `native_sanitizers.py`; `release_image.sh` makes the release file; `format.sh` formats the C code |
 | `sdkconfig.defaults` | ESP-IDF options for every board (explained in the file) |

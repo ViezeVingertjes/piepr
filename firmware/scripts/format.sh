@@ -13,7 +13,9 @@ if [ "$have" != "$WANTED" ]; then
     exit 1
 fi
 
-files=(src/*.[ch] src/boards/*.h lib/*/*/*.[ch] test/*/*.c fuzz/*.c)
+# Every C file of ours; what the build generates (src/gen/, *_gen.*) is left alone.
+mapfile -t files < <(find src lib test fuzz -name '*.[ch]' \
+    -not -path 'src/gen/*' -not -path 'fuzz/build/*' -not -name '*_gen.*' | sort)
 if [ "${1:-}" = "--check" ]; then
     clang-format --dry-run -Werror "${files[@]}"
 else
