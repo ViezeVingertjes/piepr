@@ -2,6 +2,8 @@
 
 #include <string.h>
 
+#include "ascii.h"
+
 #define WEIGHT_MAX  1000 /* q=1, in thousandths */
 #define WEIGHT_NONE (-1)
 #define Q_DECIMALS  3
@@ -9,11 +11,6 @@
 static bool is_space(char c)
 {
     return c == ' ' || c == '\t';
-}
-
-static char lower(char c)
-{
-    return c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c;
 }
 
 static void trim(const char **s, const char **end)
@@ -66,7 +63,7 @@ static int element_weight(const char *s, const char *end)
         s = param_end < end ? param_end + 1 : end;
 
         trim(&param, &param_end);
-        if (param < param_end && lower(*param) == 'q') {
+        if (param < param_end && ascii_lower((uint8_t)*param) == 'q') {
             const char *value = param + 1;
             while (value < param_end && is_space(*value)) {
                 value++;
@@ -83,7 +80,7 @@ static int element_weight(const char *s, const char *end)
 static bool is_language(const char *s, const char *end, const char *lang)
 {
     while (*lang != '\0') {
-        if (s == end || lower(*s++) != *lang++) {
+        if (s == end || ascii_lower((uint8_t)*s++) != (uint8_t)*lang++) {
             return false;
         }
     }

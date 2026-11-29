@@ -32,7 +32,7 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `src/ui/status_led.c` | The light: an even blink (2 Hz) without WiFi, a double blink a second in setup mode, on when connected, a short flicker per valid telegram. Its 125 ms tick also polls the button |
 | `web/` | The pages, in the look of piepr.nl, written once in English: text marked `[[like this]]` is translated with `nl.json`; the head, stylesheets, pulse line and script helpers they share live in `parts/`. Built into the firmware in English and Dutch, minified (comments and spare whitespace out) and gzipped |
 | `lib/p1core/` | Plain C, the meter: `crc16`, `p1_framer`, `p1_ident` (the meter's type name, for the log), `p1_parse` (the values in a telegram: readings, power, voltage, current, gas), `p1_status` (what the reader knows at one moment) |
-| `lib/textcore/` | Plain C, text: `json_escape`, `json_writer` |
+| `lib/textcore/` | Plain C, text: `ascii.h` (digits, letters, hex), `utf8`, `json_escape`, `json_writer` |
 | `lib/setupcore/` | Plain C, WiFi setup: `wifi_form`, `captive_dns`, `channel_pick`, `setup_state` (network list, page JSON) |
 | `lib/webcore/` | Plain C, what the pages need: `lang_pick`, `status_json` (the status page's JSON) |
 | `lib/runcore/` | Plain C, the rules of normal running: `recovery` |

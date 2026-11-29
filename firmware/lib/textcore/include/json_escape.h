@@ -16,6 +16,3 @@
  * \u00xx, valid UTF-8 passes through and every other byte becomes U+FFFD.
  * Returns false (with `out` = "") when the result doesn't fit `out_size`. */
 bool json_escape(const char *in, size_t len, char *out, size_t out_size);
-
-/* True when all `len` bytes are valid, shortest-form UTF-8. */
-bool utf8_valid(const char *in, size_t len);

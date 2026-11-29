@@ -91,15 +91,6 @@ void test_worst_case_bound(void)
     TEST_ASSERT_EQUAL_size_t(32 * 6, strlen(big));
 }
 
-void test_utf8_valid(void)
-{
-    TEST_ASSERT_TRUE(utf8_valid("caf\xC3\xA9 \xF0\x9F\x93\xB6", 10));
-    TEST_ASSERT_TRUE(utf8_valid("", 0));
-    TEST_ASSERT_FALSE(utf8_valid("Caf\xE9", 4));
-    TEST_ASSERT_FALSE(utf8_valid("\xED\xA0\x80", 3));
-    TEST_ASSERT_FALSE(utf8_valid("a\xC3", 2));
-}
-
 int main(void)
 {
     UNITY_BEGIN();
@@ -116,6 +107,5 @@ int main(void)
     RUN_TEST(test_exact_fit);
     RUN_TEST(test_too_small);
     RUN_TEST(test_worst_case_bound);
-    RUN_TEST(test_utf8_valid);
     return UNITY_END();
 }

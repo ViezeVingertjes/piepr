@@ -2,6 +2,7 @@
 
 #include <stdbool.h>
 
+#include "ascii.h"
 #include "crc16.h"
 
 /*
@@ -19,20 +20,6 @@ typedef enum {
 } framer_state_t;
 
 #define CRC_DIGITS 4
-
-static int hex_value(uint8_t c)
-{
-    if (c >= '0' && c <= '9') {
-        return c - '0';
-    }
-    if (c >= 'A' && c <= 'F') {
-        return c - 'A' + 10;
-    }
-    if (c >= 'a' && c <= 'f') {
-        return c - 'a' + 10;
-    }
-    return -1;
-}
 
 void p1_framer_init(p1_framer_t *f)
 {
@@ -85,7 +72,7 @@ p1_frame_result_t p1_framer_push(p1_framer_t *f, uint8_t byte)
         return P1_FRAME_NONE;
 
     case STATE_CRC: {
-        int v = hex_value(byte);
+        int v = ascii_hex_value(byte);
         if (v < 0) {
             return fail(f, P1_FRAME_CRC_ERROR);
         }

@@ -3,19 +3,7 @@
 #include <stdbool.h>
 #include <string.h>
 
-static int hex_value(char c)
-{
-    if (c >= '0' && c <= '9') {
-        return c - '0';
-    }
-    if (c >= 'A' && c <= 'F') {
-        return c - 'A' + 10;
-    }
-    if (c >= 'a' && c <= 'f') {
-        return c - 'a' + 10;
-    }
-    return -1;
-}
+#include "ascii.h"
 
 /* URL-decodes src[0..len) into dst (capacity dst_size incl. NUL).
  * Returns the decoded length, -1 on a malformed escape or NUL byte, or
@@ -31,8 +19,8 @@ static int url_decode(const char *src, size_t len, char *dst, size_t dst_size)
             if (i + 2 >= len) { /* needs two more characters */
                 return -1;
             }
-            int hi = hex_value(src[i + 1]);
-            int lo = hex_value(src[i + 2]);
+            int hi = ascii_hex_value((uint8_t)src[i + 1]);
+            int lo = ascii_hex_value((uint8_t)src[i + 2]);
             if (hi < 0 || lo < 0) {
                 return -1;
             }

@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "json_writer.h"
+#include "utf8.h"
 
 /* Names the page can show and post back unchanged. */
 static bool ssid_usable(const char *ssid, size_t len)

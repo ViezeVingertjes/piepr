@@ -2,6 +2,8 @@
 
 #include <string.h>
 
+#include "ascii.h"
+
 /* A line is "OBIS(value)(value)...": the OBIS code, then one or more groups. */
 typedef struct {
     const uint8_t *s;
@@ -47,16 +49,6 @@ static const field_t FIELDS[] = {
 #define DEVICE_GAS   3  /* 0-n:24.1.0: device type of a gas meter */
 #define TIME_DIGITS  12 /* YYMMDDhhmmss, then S or W */
 
-static bool is_digit(uint8_t c)
-{
-    return c >= '0' && c <= '9';
-}
-
-static uint8_t lower(uint8_t c)
-{
-    return c >= 'A' && c <= 'Z' ? (uint8_t)(c + ('a' - 'A')) : c;
-}
-
 static bool span_is(span_t a, const char *text)
 {
     return a.len == strlen(text) && memcmp(a.s, text, a.len) == 0;
@@ -68,7 +60,7 @@ static bool span_is_ignoring_case(span_t a, const char *text)
         return false;
     }
     for (size_t i = 0; i < a.len; i++) {
-        if (lower(a.s[i]) != lower((uint8_t)text[i])) {
+        if (ascii_lower(a.s[i]) != ascii_lower((uint8_t)text[i])) {
             return false;
         }
     }
@@ -103,7 +95,7 @@ static bool parse_number(span_t g, const char *unit, uint8_t decimals, uint32_t 
 {
     uint64_t v = 0;
     size_t i = 0;
-    while (i < g.len && is_digit(g.s[i])) {
+    while (i < g.len && ascii_is_digit(g.s[i])) {
         v = v * 10 + (uint64_t)(g.s[i++] - '0');
         if (v > UINT32_MAX) {
             return false;
@@ -115,7 +107,7 @@ static bool parse_number(span_t g, const char *unit, uint8_t decimals, uint32_t 
     unsigned frac = 0;
     if (i < g.len && g.s[i] == '.') {
         size_t start = ++i;
-        for (; i < g.len && is_digit(g.s[i]); i++) {
+        for (; i < g.len && ascii_is_digit(g.s[i]); i++) {
             if (frac < decimals) {
                 v = v * 10 + (uint64_t)(g.s[i] - '0');
                 frac++;
@@ -155,7 +147,7 @@ static bool parse_time(span_t g, p1_time_t *out)
         return false;
     }
     for (size_t i = 0; i < TIME_DIGITS; i++) {
-        if (!is_digit(g.s[i])) {
+        if (!ascii_is_digit(g.s[i])) {
             return false;
         }
     }
