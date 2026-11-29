@@ -35,8 +35,6 @@
 #define SETUP_HOLD_S            5 /* holding BOARD_SETUP_BUTTON_GPIO, where the board has one */
 #define SETUP_AP_SSID           "Piepr-Setup"
 #define SETUP_AP_MAX_STATIONS   2
-#define SETUP_SCAN_MAX_APS      32 /* access points used to pick the hotspot channel */
-#define SETUP_SURVEY_MAX        48 /* network names tracked while surveying */
 #define SETUP_TIMEOUT_S         600
 #define RECOVERY_SETUP_WINDOW_S 300 /* setup window after automatic recovery */
 

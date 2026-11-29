@@ -21,7 +21,7 @@
 #include "web/status_page.h"
 #include "net/tcp_server.h"
 #include "gen/version_gen.h"
-#include "net/wifi.h"
+#include "net/station.h"
 #include "net/wifi_credentials.h"
 
 #define SUPERVISOR_PERIOD_S 5
@@ -50,7 +50,7 @@ static void log_heartbeat(void)
 {
     char rssi_txt[16] = "n/a";
     int rssi;
-    if (wifi_get_rssi(&rssi)) {
+    if (station_rssi(&rssi)) {
         snprintf(rssi_txt, sizeof(rssi_txt), "%d dBm", rssi);
     }
     ESP_LOGI(TAG,
@@ -66,13 +66,14 @@ static void log_heartbeat(void)
 static bool check_recovery(const char *ssid)
 {
     unsigned uptime_s = (unsigned)(esp_timer_get_time() / US_PER_S);
-    setup_reason_t reason = recovery_check(wifi_ever_connected(), wifi_auth_failures(), uptime_s);
+    setup_reason_t reason =
+        recovery_check(station_ever_connected(), station_auth_failures(), uptime_s);
     if (reason != SETUP_REASON_NONE) {
         ESP_LOGW(TAG, "recovery (%s) for \"%s\": starting WiFi setup", setup_reason_name(reason),
                  ssid);
         setup_portal_request(reason, ssid);
     }
-    return reason != SETUP_REASON_NONE || wifi_ever_connected();
+    return reason != SETUP_REASON_NONE || station_ever_connected();
 }
 
 /* Normal mode; never returns. The restart rules are supervisor.h's. With
@@ -91,7 +92,7 @@ static void supervise(const char *recovery_ssid)
         }
 
         const supervisor_input_t now = {
-            .wifi_connected = wifi_is_connected(),
+            .wifi_connected = station_connected(),
             .clients = (unsigned)tcp_server_client_count(),
             .largest_free_block = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
         };
@@ -194,7 +195,7 @@ void app_main(void)
 
     /* Without NVS this runs unconnected; the supervisor then restarts every
      * SUPERVISOR_OFFLINE_RESTART_S to retry NVS. */
-    wifi_start(nvs_ok, has_wifi ? &creds : NULL);
+    station_start(nvs_ok, has_wifi ? &creds : NULL);
     mdns_announce_start();
     tcp_server_start();
     p1_reader_start(TELEGRAM_SINKS, sizeof(TELEGRAM_SINKS) / sizeof(TELEGRAM_SINKS[0]));

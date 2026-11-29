@@ -1,33 +1,21 @@
-#include "net/wifi.h"
+#include "net/station.h"
 
 #include <stdatomic.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
-#include "channel_pick.h"
 #include "config.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
-#include "setup_networks.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "gen/secrets_gen.h"
+#include "net/wifi_driver.h"
 
 _Static_assert(WIFI_SSID_MAX_LEN <= MAX_SSID_LEN && WIFI_PASS_MAX_LEN < MAX_PASSPHRASE_LEN,
                "wifi_form limits must fit the ESP-IDF config fields");
-_Static_assert(sizeof(SETUP_PASS) - 1 >= WIFI_PASS_MIN_LEN &&
-                   sizeof(SETUP_PASS) - 1 <= WIFI_PASS_MAX_LEN,
-               "setup_pass in secrets.ini must be 8-63 bytes");
-
 #define BACKOFF_MIN_US (1 * US_PER_S)
 #define BACKOFF_MAX_US (30 * US_PER_S)
-#define SCAN_ATTEMPTS  5
-#define SCAN_RETRY_MS  1000 /* the driver refuses a scan while it is busy */
 #define RETRY_TEXT_MAX 32
-#define SCAN_ROUNDS    3 /* averaged: one weak moment doesn't decide the order */
 
 static const char *TAG = LOG_TAG_NET;
 
@@ -174,7 +162,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         atomic_store(&s_failed_attempts, 0);
         atomic_store(&s_backoff_us, BACKOFF_MIN_US);
         int rssi;
-        if (wifi_get_rssi(&rssi)) {
+        if (station_rssi(&rssi)) {
             ESP_LOGI(TAG, "connected, ip=" IPSTR ", signal %d dBm", IP2STR(&e->ip_info.ip), rssi);
         } else {
             ESP_LOGI(TAG, "connected, ip=" IPSTR, IP2STR(&e->ip_info.ip));
@@ -186,24 +174,9 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     }
 }
 
-static void init_driver(bool nvs_available)
+void station_start(bool nvs_available, const wifi_credentials_t *creds)
 {
-    ESP_ERROR_CHECK(esp_netif_init());
-    ESP_ERROR_CHECK(esp_event_loop_create_default());
-
-    wifi_init_config_t init_config = WIFI_INIT_CONFIG_DEFAULT();
-    if (!nvs_available) {
-        init_config.nvs_enable = 0;
-    }
-    ESP_ERROR_CHECK(esp_wifi_init(&init_config));
-    /* No copy of the credentials in the driver's NVS, and no flash writes at
-     * runtime (they stall the UART ISR's flash cache). */
-    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
-}
-
-void wifi_start(bool nvs_available, const wifi_credentials_t *creds)
-{
-    init_driver(nvs_available);
+    wifi_driver_init(nvs_available);
     esp_netif_t *netif = esp_netif_create_default_wifi_sta();
     ESP_ERROR_CHECK(esp_netif_set_hostname(netif, HOSTNAME));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
@@ -236,117 +209,22 @@ void wifi_start(bool nvs_available, const wifi_credentials_t *creds)
     esp_wifi_set_ps(WIFI_PS_NONE);
 }
 
-bool wifi_is_connected(void)
+bool station_connected(void)
 {
     return atomic_load(&s_connected);
 }
 
-bool wifi_ever_connected(void)
+bool station_ever_connected(void)
 {
     return atomic_load(&s_ever_connected);
 }
 
-unsigned wifi_auth_failures(void)
+unsigned station_auth_failures(void)
 {
     return atomic_load(&s_auth_failures);
 }
 
-bool wifi_get_rssi(int *rssi)
+bool station_rssi(int *rssi)
 {
-    return wifi_is_connected() && esp_wifi_sta_get_rssi(rssi) == ESP_OK;
-}
-
-static esp_err_t scan_once(void)
-{
-    const wifi_scan_config_t scan = { .show_hidden = true };
-    esp_err_t err = ESP_FAIL;
-    for (int attempt = 0; attempt < SCAN_ATTEMPTS && err != ESP_OK; attempt++) {
-        if (attempt > 0) {
-            vTaskDelay(pdMS_TO_TICKS(SCAN_RETRY_MS));
-        }
-        err = esp_wifi_scan_start(&scan, true);
-    }
-    return err;
-}
-
-bool wifi_survey_networks(setup_network_t *nets, size_t *count)
-{
-    setup_survey_entry_t *entries = malloc(SETUP_SURVEY_MAX * sizeof(*entries));
-    if (entries == NULL) {
-        ESP_LOGE(TAG, "no memory for the network survey");
-        return false;
-    }
-    size_t surveyed = 0;
-    unsigned scans = 0;
-    for (uint8_t round = 0; round < SCAN_ROUNDS; round++) {
-        if (scan_once() != ESP_OK) {
-            continue;
-        }
-        scans++;
-        wifi_ap_record_t record;
-        while (esp_wifi_scan_get_ap_record(&record) == ESP_OK) {
-            const char *ssid = (const char *)record.ssid;
-            setup_survey_add(entries, &surveyed, SETUP_SURVEY_MAX, round, ssid,
-                             strnlen(ssid, sizeof(record.ssid)), record.rssi,
-                             record.authmode != WIFI_AUTH_OPEN);
-        }
-        esp_wifi_clear_ap_list();
-    }
-    if (scans > 0) {
-        *count = 0;
-        setup_survey_result(entries, surveyed, nets, count);
-        ESP_LOGI(TAG, "%u networks nearby, %u listed", (unsigned)surveyed, (unsigned)*count);
-    } else {
-        ESP_LOGE(TAG, "network scan failed");
-    }
-    free(entries);
-    return scans > 0;
-}
-
-/* The quietest channel from one scan (station started). */
-static uint8_t pick_channel(void)
-{
-    channel_pick_ap_t aps[SETUP_SCAN_MAX_APS];
-    size_t seen = 0;
-    if (scan_once() == ESP_OK) {
-        wifi_ap_record_t record;
-        while (seen < SETUP_SCAN_MAX_APS && esp_wifi_scan_get_ap_record(&record) == ESP_OK) {
-            aps[seen++] = (channel_pick_ap_t){ .channel = record.primary, .rssi = record.rssi };
-        }
-        esp_wifi_clear_ap_list();
-    }
-    return channel_pick_quietest(aps, seen);
-}
-
-esp_netif_t *wifi_start_setup_ap(uint8_t *channel)
-{
-    init_driver(true);
-    esp_netif_t *netif = esp_netif_create_default_wifi_ap();
-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-    ESP_ERROR_CHECK(esp_wifi_start());
-    *channel = pick_channel();
-    ESP_ERROR_CHECK(esp_wifi_stop());
-
-    wifi_config_t ap_config = {
-        .ap = {
-            .ssid_len = sizeof(SETUP_AP_SSID) - 1,
-            .channel = *channel,
-            .max_connection = SETUP_AP_MAX_STATIONS,
-            .authmode = WIFI_AUTH_WPA2_PSK,
-        },
-    };
-    memcpy(ap_config.ap.ssid, SETUP_AP_SSID, sizeof(SETUP_AP_SSID) - 1);
-    memcpy(ap_config.ap.password, SETUP_PASS, sizeof(SETUP_PASS) - 1);
-
-    /* The hotspot is fully configured before it starts, in ESP-IDF's example
-     * order (mode, bandwidth, config with explicit channel): changing these on a
-     * running hotspot left it invisible or unjoinable. The idle station serves the
-     * page's scans. 20 MHz: the default 40 MHz in a crowded 2.4 GHz band was not
-     * joinable for an Android phone. */
-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));
-    wifi_bandwidths_t bandwidth = { .ghz_2g = WIFI_BW20 };
-    ESP_ERROR_CHECK(esp_wifi_set_bandwidths(WIFI_IF_AP, &bandwidth));
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap_config));
-    ESP_ERROR_CHECK(esp_wifi_start());
-    return netif;
+    return station_connected() && esp_wifi_sta_get_rssi(rssi) == ESP_OK;
 }

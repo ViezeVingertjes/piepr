@@ -22,7 +22,8 @@
 #include "setup_json.h"
 #include "ui/status_led.h"
 #include "web/web.h"
-#include "net/wifi.h"
+#include "net/network_scan.h"
+#include "net/hotspot.h"
 #include "net/wifi_credentials.h"
 #include "wifi_form.h"
 
@@ -126,7 +127,7 @@ static esp_err_t handle_state(httpd_req_t *req)
 static void scan_task(void *arg)
 {
     portal_t *portal = arg;
-    wifi_survey_networks(portal->networks, &portal->network_count);
+    network_scan_survey(portal->networks, &portal->network_count);
     atomic_store(&portal->scanning, false);
     vTaskDelete(NULL);
 }
@@ -281,7 +282,7 @@ void setup_portal_run(bool has_wifi)
     portal_t *portal = calloc(1, sizeof(*portal)); /* never freed: this never returns */
     configASSERT(portal != NULL);
     uint8_t channel;
-    esp_netif_t *ap = wifi_start_setup_ap(&channel);
+    esp_netif_t *ap = hotspot_start(&channel);
     ESP_ERROR_CHECK(
         esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_hotspot_event, NULL));
     esp_netif_ip_info_t ip;

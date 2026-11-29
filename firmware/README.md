@@ -23,7 +23,10 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `src/meter/p1_reader.c` | UART on the board's P1 pin (inverted) → framer → the sinks `main.c` gives it (the telegram port, the light), then `meter_status`; per-minute stats in the log |
 | `src/meter/meter_status.c` | What is known about the meter: the counts and the values of the last telegram, for the status page |
 | `src/net/tcp_server.c` | TCP server: the sockets around `client_table` (the oldest client makes room when full), non-blocking sends |
-| `src/net/wifi.c` | Station with back-off and recovery counters; setup hotspot; scans |
+| `src/net/station.c` | WiFi as a station: the connection to the saved network, with back-off and the counters recovery reads |
+| `src/net/hotspot.c` | The setup hotspot, on the quietest channel |
+| `src/net/network_scan.c` | Scans: the survey behind the setup page's list, and the quietest channel |
+| `src/net/wifi_driver.c` | Brings up the network stack and the WiFi driver, for the station or the hotspot |
 | `src/net/wifi_credentials.c` | The saved network (NVS, written by the setup portal) |
 | `src/ui/setup_button.c` | BOOT long-press, polled from the LED tick (nothing on a board without a button) |
 | `src/setup/setup_portal.c` | Setup request/restart; setup boot: hotspot, web form, captive DNS, timeout |

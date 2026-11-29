@@ -6,7 +6,7 @@
 #include "driver/gpio.h"
 #include "esp_timer.h"
 #include "ui/setup_button.h"
-#include "net/wifi.h"
+#include "net/station.h"
 
 #define SLOW_BLINK_TICKS   (250 / UI_TICK_MS) /* 2 Hz: looking for WiFi */
 #define DOUBLE_BLINK_TICKS (125 / UI_TICK_MS) /* setup: on-off-on, then a pause */
@@ -31,7 +31,7 @@ static void tick_cb(void *arg)
     if (atomic_load(&s_setup)) {
         unsigned slot = (ticks / DOUBLE_BLINK_TICKS) % DOUBLE_BLINK_SLOTS;
         led_write(slot == 0 || slot == 2);
-    } else if (!wifi_is_connected()) {
+    } else if (!station_connected()) {
         led_write((ticks / SLOW_BLINK_TICKS) & 1);
     } else if (atomic_load(&s_flicker_ticks) > 0) {
         atomic_fetch_sub(&s_flicker_ticks, 1);

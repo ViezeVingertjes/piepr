@@ -11,7 +11,7 @@
 #include "net/tcp_server.h"
 #include "gen/version_gen.h"
 #include "web/web.h"
-#include "net/wifi.h"
+#include "net/station.h"
 
 _Static_assert(TCP_MAX_CLIENTS + 1 + HTTP_MAX_CLIENTS + HTTPD_OWN_SOCKETS <=
                    CONFIG_LWIP_MAX_SOCKETS,
@@ -39,7 +39,7 @@ static esp_err_t handle_status(httpd_req_t *req)
         .readers = (unsigned)tcp_server_client_count(),
         .readers_max = TCP_MAX_CLIENTS,
     };
-    status.has_rssi = wifi_get_rssi(&status.rssi);
+    status.has_rssi = station_rssi(&status.rssi);
     meter_status_get(&status.p1);
 
     size_t len = status_json(&status, s_json, sizeof(s_json));
