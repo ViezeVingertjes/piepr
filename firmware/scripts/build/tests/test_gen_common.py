@@ -1,4 +1,4 @@
-"""Tests for gen_common.py. Run: python3 -m unittest discover -s firmware/scripts"""
+"""Tests for gen_common.py. Run: python3 -m unittest discover -s firmware/scripts/build"""
 import os
 import tempfile
 import unittest

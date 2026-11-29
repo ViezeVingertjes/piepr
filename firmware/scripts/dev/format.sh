@@ -5,7 +5,7 @@
 set -euo pipefail
 
 WANTED="22.1.5"
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 have="$(clang-format --version | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)"
 if [ "$have" != "$WANTED" ]; then

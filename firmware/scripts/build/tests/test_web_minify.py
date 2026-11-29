@@ -1,4 +1,4 @@
-"""Tests for web_minify.py. Run: python3 -m unittest discover -s firmware/scripts"""
+"""Tests for web_minify.py. Run: python3 -m unittest discover -s firmware/scripts/build"""
 import unittest
 
 from web_minify import minify_css, minify_html, minify_js

@@ -1,4 +1,4 @@
-"""Tests for web_pages.py. Run: python3 -m unittest discover -s firmware/scripts"""
+"""Tests for web_pages.py. Run: python3 -m unittest discover -s firmware/scripts/build"""
 import gzip
 import json
 import pathlib
@@ -10,7 +10,7 @@ import unittest
 
 import web_pages
 
-WEB = pathlib.Path(__file__).parent.parent / "web"
+WEB = pathlib.Path(__file__).parents[3] / "web"
 
 
 def site(pages, dutch, parts=None):

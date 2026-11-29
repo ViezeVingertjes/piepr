@@ -1,4 +1,4 @@
-# C style for this project. Apply with scripts/format.sh
+# C style for this project. Apply with scripts/dev/format.sh
 BasedOnStyle: LLVM
 IndentWidth: 4
 ColumnLimit: 100

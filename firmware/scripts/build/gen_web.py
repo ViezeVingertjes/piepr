@@ -7,7 +7,7 @@ import os
 import sys
 
 Import("env")  # noqa: F821  (provided by PlatformIO)
-sys.path.insert(0, env.subst("$PROJECT_DIR/scripts"))  # noqa: F821
+sys.path.insert(0, env.subst("$PROJECT_DIR/scripts/build"))  # noqa: F821
 from gen_common import write_if_changed  # noqa: E402
 from web_pages import PageError, build  # noqa: E402
 
@@ -28,7 +28,7 @@ try:
 except PageError as error:
     raise SystemExit(str(error))
 
-GENERATED = "/* Generated from web/ by scripts/gen_web.py - do not edit or commit. */\n"
+GENERATED = "/* Generated from web/ by scripts/build/gen_web.py - do not edit or commit. */\n"
 defined = [GENERATED]
 declared = [GENERATED]
 for name, versions in pages.items():

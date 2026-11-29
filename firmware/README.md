@@ -140,13 +140,13 @@ device retries the saved network. A temporary outage needs no action.
 | `lib/runcore/` | Plain C, the rules of normal running: `recovery` |
 | `test/` | Unity tests, a folder per library and in it one per module (`pio test -e native`) |
 | `fuzz/` | libFuzzer harnesses: `fuzz/run.sh <target> [seconds]` |
-| `scripts/` | Build steps: `gen_secrets.py`, `gen_version.py`, `gen_web.py` (with `web_pages.py`, `web_minify.py` and their tests), `gen_common.py`, `native_sanitizers.py`; `release_image.sh` makes the release file; `format.sh` formats the C code |
+| `scripts/` | `build/`: the steps of every build, `gen_secrets.py`, `gen_version.py`, `gen_web.py` (with `web_pages.py` and `web_minify.py`), their helpers `gen_common.py` and `native_sanitizers.py`, and the tests in `tests/`. `dev/format.sh` formats the C code. `release/release_image.sh` makes the release files |
 | `sdkconfig.defaults` | ESP-IDF options for every board (explained in the file) |
 | `dependencies.lock.<chip>` | Pinned component versions, one file per chip (`esp32c3`, `esp32s3`) |
 | `partitions.csv` | Flash layout, the same on every board: two firmware slots and the settings |
 
 Conventions: module name as function prefix (`tcp_server_*`), file-static state `s_`,
-constants `UPPER_CASE`. Format with `scripts/format.sh`.
+constants `UPPER_CASE`. Format with `scripts/dev/format.sh`.
 
 ## Configuration
 - `secrets.ini` (from `secrets.ini.example`):
@@ -193,7 +193,7 @@ Adding a board:
 - `pio test -e native` (Linux/macOS, gcc or clang): unit tests for all pure-C
   modules, with AddressSanitizer and UndefinedBehaviorSanitizer.
 - `fuzz/run.sh <target> [seconds]` (needs clang); the targets are the `fuzz/fuzz_*.c` files.
-- `python3 -m unittest discover -s scripts`: tests of the page build step.
+- `python3 -m unittest discover -s scripts/build`: tests of the build steps.
 
 ## Security
 - The TCP stream is **plain text without authentication** on your LAN, by design.

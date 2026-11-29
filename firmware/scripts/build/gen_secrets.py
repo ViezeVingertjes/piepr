@@ -6,7 +6,7 @@ import os
 import sys
 
 Import("env")  # noqa: F821  (provided by PlatformIO)
-sys.path.insert(0, env.subst("$PROJECT_DIR/scripts"))  # noqa: F821
+sys.path.insert(0, env.subst("$PROJECT_DIR/scripts/build"))  # noqa: F821
 from gen_common import c_string, write_if_changed  # noqa: E402
 
 PROJECT = env.subst("$PROJECT_DIR")  # noqa: F821
@@ -35,7 +35,7 @@ def read_secrets(path):
 v = read_secrets(SECRETS)
 write_if_changed(
     os.path.join(PROJECT, "src", "gen", "secrets_gen.h"),
-    "/* Generated from secrets.ini by scripts/gen_secrets.py - do not edit or commit. */\n"
+    "/* Generated from secrets.ini by scripts/build/gen_secrets.py - do not edit or commit. */\n"
     "#pragma once\n"
     "#define SETUP_PASS " + c_string(v["setup_pass"]) + "\n",
     mode=0o600,

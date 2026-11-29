@@ -39,7 +39,7 @@ jobs:
           else
             version="$(git describe --always --tags)"
           fi
-          scripts/release_image.sh "$version" out
+          scripts/release/release_image.sh "$version" out
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:

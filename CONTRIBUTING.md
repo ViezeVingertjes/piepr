@@ -26,7 +26,7 @@ the layout and the conventions.
 pio test -e native            # unit tests, with sanitizers
 pio run                       # build (needs secrets.ini, see the guide)
 fuzz/run.sh p1_framer 60      # one fuzzer for a minute (needs clang)
-scripts/format.sh             # format the C code (--check only reports)
+scripts/dev/format.sh         # format the C code (--check only reports)
 ```
 
 `format.sh` needs clang-format 22.1.5 (`pip install clang-format==22.1.5`): other
@@ -36,7 +36,7 @@ Outside `firmware/`:
 
 ```bash
 python3 -m unittest discover -s tools              # tests of the pretend meter
-python3 -m unittest discover -s firmware/scripts   # tests of the page build step
+python3 -m unittest discover -s firmware/scripts/build   # tests of the build steps
 tools/render_images.sh                             # after editing an image in a src/ folder (Linux)
 ```
 

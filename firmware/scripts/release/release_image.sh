@@ -3,14 +3,14 @@
 # platformio.ini's default_envs: one image with bootloader, partition table and
 # firmware, to be flashed at address 0x0, and its .sha256. Then manifest.json,
 # which lists every board's image; the installer at piepr.nl reads it.
-#   scripts/release_image.sh <version> [outdir=.]     e.g. v1.0.1
+#   scripts/release/release_image.sh <version> [outdir=.]     e.g. v1.0.1
 # Needs esptool 5 (pip install esptool); another binary can be set in $ESPTOOL.
 set -euo pipefail
 
-version="${1:?usage: scripts/release_image.sh <version> [outdir]}"
+version="${1:?usage: scripts/release/release_image.sh <version> [outdir]}"
 outdir="${2:-.}"
 here="$(cd "$(dirname "$0")" && pwd)"
-project="$(dirname "$here")"
+project="$(cd "$here/../.." && pwd)"
 
 die() {
     echo "release_image: $*" >&2

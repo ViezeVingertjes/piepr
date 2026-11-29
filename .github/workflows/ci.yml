@@ -30,7 +30,7 @@ jobs:
         run: pio test -e native
         working-directory: firmware
       - name: Build scripts
-        run: python3 -m unittest discover -s firmware/scripts -v
+        run: python3 -m unittest discover -s firmware/scripts/build -v
       - name: Simulator
         run: python3 -m unittest discover -s tools -v
 
@@ -44,7 +44,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install clang-format==22.1.5
-      - run: firmware/scripts/format.sh --check
+      - run: firmware/scripts/dev/format.sh --check
 
   firmware:
     name: Firmware build
