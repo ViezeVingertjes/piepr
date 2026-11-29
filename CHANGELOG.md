@@ -1,17 +1,19 @@
 # Changelog
 
-## Unreleased
+## 2.0.0 - 2026-11-29
 
 - The status page answers only to `piepr.local`, `piepr` and its IP address, so that a
   website can't read your meter through your browser. Opened by a name your router made
   up, the page sends you on to the address; a script that asks `/api/status` by such a
   name gets `403` and should use `piepr.local` or the address
 - The version on the status page, in `/api/status` and in the log is written like the
-  release's: `1.5.0`, not `v1.5.0`
+  release's: `2.0.0`, not `v2.0.0`
 - Telegrams that are cut off halfway are counted too: in *Rejected as damaged* on the status
   page, as `truncated` in `/api/status` and as `cut off` in the log's line per minute
 - Piepr no longer restarts 30 minutes after the last reader left while someone is looking
   at the status page: a page that loads shows the network works
+- Installing 2.0.0 goes over USB, from [piepr.nl/installeren](https://piepr.nl/installeren/)
+  or by hand, and clears the saved WiFi network: set it up again from your phone
 
 For those who build the firmware themselves: the source is reorganised. Scripts, tests
 and the pages have moved; the [firmware guide](firmware/README.md) starts with a map.
