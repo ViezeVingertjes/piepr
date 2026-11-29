@@ -40,7 +40,7 @@ This guide is for building and changing the firmware; using a Piepr is in the
 | `lib/p1core/` | Plain C, the meter: `crc16`, `p1_framer`, `p1_ident` (the meter's type name, for the log), `p1_parse` (the values in a telegram: readings, power, voltage, current, gas), `p1_status` (what the reader knows at one moment) |
 | `lib/textcore/` | Plain C, text: `ascii.h` (digits, letters, hex), `utf8`, `json_escape`, `json_writer` |
 | `lib/setupcore/` | Plain C, WiFi setup: `wifi_form`, `captive_dns`, `channel_pick`, `setup_reason` (why setup started), `setup_networks` (the list of nearby networks), `setup_survey` (a few scans averaged), `setup_json` (the setup page's JSON) |
-| `lib/webcore/` | Plain C, what the pages need: `lang_pick`, `status_json` (the status page's JSON) |
+| `lib/webcore/` | Plain C, what the pages need: `lang_pick`, `status_json` (the status page's JSON), `host_check` (was a request meant for this device) |
 | `lib/runcore/` | Plain C, the rules of normal running: `recovery` (when to offer WiFi setup again), `supervisor` (when to restart), `client_table` (who has a place on the telegram port) |
 | `test/` | Unity tests, a folder per library and in it one per module (`pio test -e native`) |
 | `fuzz/` | libFuzzer harnesses: `fuzz/run.sh <target> [seconds]` |
@@ -192,6 +192,7 @@ The log lines are explained in the [log reference](docs/log-reference.md).
 | Build fails: `setup_pass … must be 8-63 bytes` | set `setup_pass` in `secrets.ini` |
 | No values in your software | does `http://piepr.local` show a last telegram of seconds ago? Then: right DSMR version, port 8088; does `nc piepr.local 8088` work? |
 | Status page doesn't open | only in normal mode (light on, not blinking); try the IP address instead of `piepr.local` |
+| `/api/status` answers `403` | ask for it at `piepr.local` or the IP address, not at a name your router made up. The page itself sends such a name on to the address |
 | Build fails after an ESP-IDF / `sdkconfig.defaults` change | clean build (see Configuration) |
 
 ## More

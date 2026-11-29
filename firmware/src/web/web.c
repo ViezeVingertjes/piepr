@@ -5,12 +5,14 @@
 
 #include "config.h"
 #include "esp_log.h"
+#include "host_check.h"
 #include "lang_pick.h"
 
 #include "gen/web_pages_gen.inc"
 
 #define ACCEPT_LANGUAGE_MAX 96 /* the start of the header is what decides */
 #define LANG_QUERY_MAX      16 /* "lang=nl"; a longer query is none of ours */
+#define HOST_MAX            64 /* a longer Host header is no name of ours */
 
 esp_err_t web_send(httpd_req_t *req, const char *status, const char *type, const void *body,
                    size_t len)
@@ -19,6 +21,13 @@ esp_err_t web_send(httpd_req_t *req, const char *status, const char *type, const
     httpd_resp_set_type(req, type);
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
     return httpd_resp_send(req, body, (ssize_t)len);
+}
+
+bool web_host_allowed(httpd_req_t *req)
+{
+    char host[HOST_MAX];
+    return httpd_req_get_hdr_value_str(req, "Host", host, sizeof(host)) == ESP_OK &&
+           host_check_allowed(host, strlen(host), HOSTNAME);
 }
 
 static bool wants_dutch(httpd_req_t *req)

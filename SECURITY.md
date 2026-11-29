@@ -22,3 +22,10 @@ Piepr is made for a home network you trust. These are choices, not bugs:
   the firmware with your own `setup_pass`.
 - **The flash is not encrypted.** Someone holding the board and a USB cable can
   read the saved WiFi password.
+
+## From outside your network
+
+The status page answers only to its own names: `piepr.local`, `piepr` and its IP
+address. A website on the internet can trick a browser on your network into asking
+Piepr for its readings under a name of the website's own; such a request gets nothing
+to read. Port 8088 needs no such check: a browser can't read from it.

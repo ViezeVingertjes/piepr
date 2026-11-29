@@ -2,6 +2,7 @@
 
 #include <stdbool.h>
 
+#include "esp_netif_ip_addr.h"
 #include "wifi_credentials.h"
 
 /* The connection to the saved network, in normal mode: WiFi as a station. (Not
@@ -21,6 +22,9 @@ bool station_ever_connected(void);
 /* Consecutive disconnects with an authentication-type reason (wrong password or
  * a link too weak for the handshake); reset by any other outcome. */
 unsigned station_auth_failures(void);
+
+/* The device's own address on the network; false when not connected. */
+bool station_ip(esp_ip4_addr_t *ip);
 
 /* Signal of the current access point in dBm; false when not connected. */
 bool station_rssi(int *rssi);

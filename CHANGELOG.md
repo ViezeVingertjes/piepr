@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The status page answers only to `piepr.local`, `piepr` and its IP address, so that a
+  website can't read your meter through your browser. Opened by a name your router made
+  up, the page sends you on to the address; a script that asks `/api/status` by such a
+  name gets `403` and should use `piepr.local` or the address
 - The version on the status page, in `/api/status` and in the log is written like the
   release's: `1.5.0`, not `v1.5.0`
 - Telegrams that are cut off halfway are counted too: in *Rejected as damaged* on the status

@@ -26,6 +26,7 @@ static atomic_uint s_auth_failures;
 /* Attempts that failed in a row since the last connection (or since start-up). */
 static atomic_uint s_failed_attempts;
 static esp_timer_handle_t s_reconnect_timer;
+static esp_netif_t *s_netif;
 static _Atomic int64_t s_backoff_us = BACKOFF_MIN_US; /* event task + esp_timer task */
 
 #define NO_RETRY (-1)
@@ -177,8 +178,8 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 void station_start(bool nvs_available, const wifi_credentials_t *creds)
 {
     wifi_driver_init(nvs_available);
-    esp_netif_t *netif = esp_netif_create_default_wifi_sta();
-    ESP_ERROR_CHECK(esp_netif_set_hostname(netif, HOSTNAME));
+    s_netif = esp_netif_create_default_wifi_sta();
+    ESP_ERROR_CHECK(esp_netif_set_hostname(s_netif, HOSTNAME));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
 
     if (creds != NULL) {
@@ -222,6 +223,16 @@ bool station_ever_connected(void)
 unsigned station_auth_failures(void)
 {
     return atomic_load(&s_auth_failures);
+}
+
+bool station_ip(esp_ip4_addr_t *ip)
+{
+    esp_netif_ip_info_t info;
+    if (!station_connected() || esp_netif_get_ip_info(s_netif, &info) != ESP_OK) {
+        return false;
+    }
+    *ip = info.ip;
+    return true;
 }
 
 bool station_rssi(int *rssi)

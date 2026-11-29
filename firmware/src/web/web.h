@@ -28,6 +28,10 @@ typedef struct {
  * particular to it. On an error nothing is left running. */
 esp_err_t web_start(httpd_config_t *config, const httpd_uri_t *uris, size_t count);
 
+/* True when the request names this device by its own name or an address (see
+ * host_check.h): only then may it be given the readings. */
+bool web_host_allowed(httpd_req_t *req);
+
 /* Sends `body` with this status and content type, never to be cached. */
 esp_err_t web_send(httpd_req_t *req, const char *status, const char *type, const void *body,
                    size_t len);
