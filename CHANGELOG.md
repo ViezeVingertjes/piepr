@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.1 - 2026-12-01
 
 - From 1000 W the status page writes power in kilowatts: `1.85 kW`, or `1,85 kW` in Dutch.
   Before, `1,846 W` in English and `1.846 W` in Dutch could each be read as under two watts
@@ -9,6 +9,8 @@
   as a drawing. A revision A board works the same
 - The pulse line at the top of the status page is a little quieter, so that it no longer
   competes with the rules and buttons in the same colour. The same goes for piepr.nl
+- Installing 2.0.1 goes over USB, from [piepr.nl/installeren](https://piepr.nl/installeren/)
+  or by hand, and clears the saved WiFi network: set it up again from your phone
 
 ## 2.0.0 - 2026-11-29
 
