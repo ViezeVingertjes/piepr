@@ -4,6 +4,9 @@
 
 - From 1000 W the status page writes power in kilowatts: `1.85 kW`, or `1,85 kW` in Dutch.
   Before, `1,846 W` in English and `1.846 W` in Dutch could each be read as under two watts
+- The [circuit board](hardware/pcb) is at revision B: a resistor between the cable and the
+  SuperMini against static, the pads for the checks named on the bottom, and the circuit
+  as a drawing. A revision A board works the same
 
 ## 2.0.0 - 2026-11-29
 

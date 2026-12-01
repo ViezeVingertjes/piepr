@@ -9,8 +9,8 @@ met een soldeerbout en een multimeter binnen handbereik.
 ![Aansluitschema](wiring-diagram.nl.svg)
 
 Heb je geen zin om een kabel door te knippen en draden uit te zoeken? Dan is er ook een
-kleine [printplaat](pcb) voor dezelfde onderdelen, waar een gewone RJ12-kabel zo in
-past (de beschrijving is in het Engels).
+kleine [printplaat](pcb) voor dezelfde onderdelen en één weerstand extra, waar een gewone
+RJ12-kabel zo in past (de beschrijving is in het Engels).
 
 ## 1. Onderdelen
 

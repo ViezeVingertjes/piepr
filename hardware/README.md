@@ -8,7 +8,7 @@ evening with a soldering iron and a multimeter.
 ![Wiring diagram](wiring-diagram.svg)
 
 Rather not cut and match wires? There is also a small [circuit board](pcb) for the
-same parts, with a socket for an ordinary RJ12 cable.
+same parts and one more resistor, with a socket for an ordinary RJ12 cable.
 
 ## 1. Parts
 
