@@ -69,11 +69,13 @@ dd.text {
   font-weight: 400;
 }
 
-/* The pulse line closes the band; it runs in from the left once, on load. */
+/* The pulse line closes the band; it runs in from the left once, on load. It is
+   decoration, so it stands back a little from the rules and buttons in the same colour. */
 .pulse {
   overflow: hidden;
   margin-top: 2.25rem;
   color: var(--accent);
+  opacity: .7;
 }
 .pulse svg {
   display: block;

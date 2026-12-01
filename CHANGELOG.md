@@ -7,6 +7,8 @@
 - The [circuit board](hardware/pcb) is at revision B: a resistor between the cable and the
   SuperMini against static, the pads for the checks named on the bottom, and the circuit
   as a drawing. A revision A board works the same
+- The pulse line at the top of the status page is a little quieter, so that it no longer
+  competes with the rules and buttons in the same colour. The same goes for piepr.nl
 
 ## 2.0.0 - 2026-11-29
 
