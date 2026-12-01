@@ -79,7 +79,8 @@ needs USB power.
 
 - **B**: a 470 Ω resistor between the cable and the SuperMini. The pads for the checks
   are named on the bottom. Every pad widens into its track, which makes a joint more
-  forgiving of a second go with the soldering iron. The mounting holes are 58 × 15 mm
+  forgiving of a second go with the soldering iron. The ground on the top and the bottom
+  is joined by vias every few millimetres, so the two act as one. The mounting holes are 58 × 15 mm
   apart and their rings sit further from the edge. The lettering is a size larger. The
   board is 3.9 mm longer.
 - **A**: the first board. It works the same; there is no need to replace one.

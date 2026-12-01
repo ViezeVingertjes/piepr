@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The [circuit board](hardware/pcb), still revision B, joins its ground on the top and the
+  bottom with vias every few millimetres
+
 ## 2.0.1 - 2026-12-01
 
 - From 1000 W the status page writes power in kilowatts: `1.85 kW`, or `1,85 kW` in Dutch.
