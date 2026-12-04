@@ -2,6 +2,7 @@
 
 #include <unity.h>
 
+#include "crc16.h"
 #include "p1_parse.h"
 
 void setUp(void) {}
@@ -355,6 +356,41 @@ void test_nothing_to_parse(void)
     TEST_ASSERT_EQUAL(0, p1_parse((const uint8_t *)"1-0:1.7.0(01.000*kW)", 19, &v));
 }
 
+static uint16_t checksum(const char *text)
+{
+    return crc16_arc((const uint8_t *)text, strlen(text));
+}
+
+void test_equipment_id_is_kept_as_a_checksum(void)
+{
+    p1_values_t v;
+    parse(DSMR5, &v);
+    assert_num(checksum("50494550522D53494D554C41544F52"), v.equipment);
+
+    p1_values_t other;
+    parse("/X\r\n0-0:96.1.1(4530303031)\r\n", &other);
+    assert_num(checksum("4530303031"), other.equipment);
+    TEST_ASSERT_NOT_EQUAL(v.equipment.value, other.equipment.value);
+}
+
+void test_equipment_id_is_not_counted_as_a_value(void)
+{
+    p1_values_t v;
+    TEST_ASSERT_EQUAL(0, parse("/X\r\n0-0:96.1.1(4530303031)\r\n", &v));
+    TEST_ASSERT_TRUE(v.equipment.present);
+}
+
+void test_no_equipment_id(void)
+{
+    p1_values_t v;
+    parse(BELGIAN, &v); /* its 0-1:96.1.1 is the gas meter's */
+    TEST_ASSERT_FALSE(v.equipment.present);
+    parse("/X\r\n0-0:96.1.1()\r\n", &v);
+    TEST_ASSERT_FALSE(v.equipment.present);
+    parse("/X\r\n0-0:96.1.1(4530303031\r\n", &v); /* no closing bracket */
+    TEST_ASSERT_FALSE(v.equipment.present);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -377,5 +413,8 @@ int main(void)
     RUN_TEST(test_lines_that_look_alike_are_not_mixed_up);
     RUN_TEST(test_later_line_replaces_earlier);
     RUN_TEST(test_nothing_to_parse);
+    RUN_TEST(test_equipment_id_is_kept_as_a_checksum);
+    RUN_TEST(test_equipment_id_is_not_counted_as_a_value);
+    RUN_TEST(test_no_equipment_id);
     return UNITY_END();
 }

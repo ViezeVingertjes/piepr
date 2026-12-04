@@ -3,6 +3,8 @@
 
     p1sim.py --tcp      serve telegrams on port 8088, like a Piepr does
     p1sim.py --stdout   print them
+    p1sim.py --tcp --start "2026-12-01 23:40" --speed 2
+                        a meter whose clock starts there and runs twice as fast
 
 See README.md in this folder. Needs Python 3.9 or newer and nothing else.
 """
@@ -55,10 +57,25 @@ def _stamp(when: float) -> str:
     return time.strftime("%y%m%d%H%M%S", local) + ("S" if local.tm_isdst > 0 else "W")
 
 
-def telegram(version: int, seq: int, when: float | None = None) -> bytes:
-    """Telegram number `seq` (from 0) of a DSMR 4 or 5 meter, '/' up to "!XXXX\\r\\n"."""
-    when = time.time() if when is None else when
-    elapsed = seq * INTERVAL_S[version]
+def parse_start(text: str) -> float:
+    """A date and time on this computer's clock, "2026-12-01 23:40" or with seconds."""
+    for form in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+        try:
+            return time.mktime(time.strptime(text, form))
+        except ValueError:
+            pass
+    raise argparse.ArgumentTypeError(f'not a date and time like "2026-12-01 23:40": {text}')
+
+
+def telegram(version: int, seq: int, start: float | None = None, speed: float = 1.0) -> bytes:
+    """Telegram number `seq` (from 0) of a DSMR 4 or 5 meter, '/' up to "!XXXX\\r\\n".
+
+    `start` is what the meter's clock said at telegram 0; without it the clock is
+    this computer's. At `speed` 60 an hour goes by in a minute's worth of telegrams,
+    on the meter's clock when it has one of its own, and in what is used.
+    """
+    elapsed = seq * INTERVAL_S[version] * speed
+    when = time.time() if start is None else start + elapsed
     power = _power_kw(elapsed)
     used = _energy_kwh(elapsed)
     gas_hour = int(when // 3600)  # gas is read on the hour: one value per timestamp
@@ -150,11 +167,18 @@ def main() -> None:
     parser.add_argument("--version", type=int, choices=(4, 5), default=5, help="DSMR version (default 5)")
     parser.add_argument("--interval", type=float, help="seconds between telegrams (default 10 for DSMR 4, 1 for 5)")
     parser.add_argument("--count", type=int, help="stop after this many telegrams")
+    parser.add_argument("--start", type=parse_start, metavar='"YYYY-MM-DD HH:MM"',
+                        help="what the meter's clock says at the first telegram (default: now)")
+    parser.add_argument("--speed", type=float, default=1.0,
+                        help="how many times faster than a real one the meter's clock and counters run "
+                             "(default 1; a Piepr keeps all of its history up to 2)")
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument("--stdout", action="store_true", help="print the telegrams")
     target.add_argument("--tcp", type=int, nargs="?", const=DEFAULT_PORT, metavar="PORT",
                         help=f"serve them over TCP (default port {DEFAULT_PORT})")
     args = parser.parse_args()
+    if args.speed <= 0:
+        parser.error("--speed must be more than 0")
 
     interval = INTERVAL_S[args.version] if args.interval is None else args.interval
     if args.tcp is not None:
@@ -163,12 +187,17 @@ def main() -> None:
     else:
         sink = Stream(sys.stdout.buffer)
 
+    # A meter with a clock of its own, or the one on the wall.
+    start = args.start
+    if start is None and args.speed != 1.0:
+        start = time.time()
+
     seq = 0
     next_at = time.monotonic()
     try:
         while args.count is None or seq < args.count:
             sink.wait(max(0.0, next_at - time.monotonic()))
-            sink.send(telegram(args.version, seq))
+            sink.send(telegram(args.version, seq, start, args.speed))
             seq += 1
             next_at += interval
     except KeyboardInterrupt:

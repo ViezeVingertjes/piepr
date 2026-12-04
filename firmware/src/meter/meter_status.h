@@ -11,7 +11,8 @@
 
 void meter_status_init(void);
 
-/* A valid telegram arrived: counts it and keeps its values. */
+/* A valid telegram arrived: counts it, keeps its values and hands them to the
+ * usage history (history.h). */
 void meter_status_keep(const uint8_t *telegram, size_t len);
 
 /* A telegram was rejected; `why` is the framer's result for it. */

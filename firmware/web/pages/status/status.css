@@ -1,5 +1,12 @@
 :root {
   --page: 60rem;
+  --used: var(--accent); /* the bars: what was used, and what was returned */
+  --back: #2a8fdf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --back: #6cb6ff;
+  }
 }
 /* For a screen reader only. */
 .sr {
@@ -111,6 +118,246 @@ dd.text {
   margin-right: .5rem;
 }
 
+/* Usage: totals on the left, bars on the right; on a phone the bars come second. */
+#usage {
+  margin-bottom: 2.5rem;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 1.875rem;
+  margin-bottom: .75rem;
+}
+.head h2 {
+  margin: 0;
+}
+/* The choices (components.css) are buttons here, and so are the steps ‹ › to
+ * another day or month. */
+.pick button,
+.walk button {
+  border-width: 0 0 3px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+/* As on piepr.nl: a choice keeps room for its heavier self, so that nothing
+ * shifts when another one is chosen. */
+.pick button {
+  display: inline-grid;
+}
+.pick button::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  font-weight: 500;
+  visibility: hidden;
+}
+.pick [aria-pressed=true] {
+  font-weight: 500;
+}
+.walk {
+  display: flex;
+  align-items: baseline;
+  font-size: .9375rem;
+}
+.walk button {
+  min-width: 2rem;
+  padding: 0 0 .3em;
+  border-style: solid;
+  border-color: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.walk button:hover {
+  border-bottom-color: rgba(128, 128, 128, .5);
+  border-bottom-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+.walk button:disabled {
+  border-bottom-color: transparent;
+  opacity: .3;
+  cursor: default;
+}
+#when {
+  min-width: 6.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.totals {
+  width: 100%;
+  border-top: 3px solid var(--accent);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.totals tr {
+  border-bottom: 1px solid var(--line);
+}
+.totals th,
+.totals td {
+  padding: .7rem 0;
+  font-weight: 400;
+  text-align: left;
+}
+.totals td,
+.totals thead th {
+  width: 1%;
+  padding-left: 1.5rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.totals td {
+  font-weight: 500;
+}
+/* As high as the rows under it, in smaller type. */
+.totals thead th {
+  font-size: .9375rem;
+  line-height: 1.7;
+}
+.totals.one thead,
+.totals.one td + td {
+  display: none;
+}
+/* The colour of a bar, next to the word for it. */
+.key {
+  display: inline-block;
+  width: .625rem;
+  height: .625rem;
+  margin-right: .4rem;
+  border-radius: 2px;
+  background: var(--used);
+}
+.key.back {
+  background: var(--back);
+}
+/* The bars take the room of four rows of the totals next to them, so that the
+ * figures under them are on a row of their own, in line with one over there.
+ * They stand right of a margin that holds what the lines behind them stand for. */
+.chart {
+  --margin: 2.75rem;
+  display: flex;
+  flex-direction: column;
+  height: calc(4 * (1.4rem + 1.5em + 1px) + 3px);
+  border-top: 3px solid var(--accent);
+  border-bottom: 1px solid var(--line);
+}
+.unit,
+.lines,
+.axis {
+  font-size: .9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.unit {
+  flex: none;
+  height: 2.25rem;
+  padding-top: .55rem;
+  line-height: 1;
+}
+.graph {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.lines {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.lines span {
+  position: absolute;
+  right: 0;
+  left: 0;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.lines span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: var(--margin);
+  border-top: 1px solid var(--line);
+}
+.lines .zero::after {
+  content: none;
+}
+.axis {
+  position: relative;
+  flex: none;
+  height: 1.6rem;
+  margin-left: var(--margin);
+  line-height: 1.5rem;
+}
+.axis span {
+  position: absolute;
+  top: .1rem;
+  transform: translateX(-50%);
+}
+/* A column per bar: used stands on the line, returned hangs under it. */
+.plot {
+  position: relative;
+  display: flex;
+  height: 100%;
+  margin-left: var(--margin);
+  touch-action: pan-y;
+}
+.plot span {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.plot b {
+  position: absolute;
+  right: 1px;
+  left: 1px;
+  max-width: 24px;
+  margin: 0 auto;
+  border-radius: 3px 3px 0 0;
+  background: var(--used);
+}
+.plot b + b {
+  border-radius: 0 0 3px 3px;
+  background: var(--back);
+}
+.plot.dense b {
+  left: 0;
+  border-radius: 1px 1px 0 0;
+}
+.plot.dense b + b {
+  border-radius: 0 0 1px 1px;
+}
+/* A figure the page had to estimate; the bar whose figures are shown. */
+.plot .est b {
+  opacity: .4;
+}
+.plot .on {
+  background: var(--line);
+}
+#base {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--muted);
+}
+.detail .row {
+  border-bottom: 1px solid var(--line);
+}
+.detail .row > * {
+  white-space: nowrap;
+}
+/* Here the squares stand next to larger figures: level with their middle. */
+.detail .key {
+  vertical-align: .0625rem;
+}
+.detail .key.back {
+  margin-left: 1rem;
+}
+
 /* No headline says how things are; the page shows it. <body> carries one of:
  *   starting  no telegram yet, soon after start-up
  *   reading   telegrams arrive: a dot beats next to "Last telegram"
@@ -135,8 +382,10 @@ dd.text {
 .quiet .hero,
 .quiet #readings,
 .gone .hero,
+.gone #usage,
 .gone #values,
 .old .hero,
+.old #usage,
 .old #values {
   opacity: .45;
 }

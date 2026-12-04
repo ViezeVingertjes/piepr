@@ -1,5 +1,6 @@
 #include "status_json.h"
 
+#include "json_time.h"
 #include "json_writer.h"
 
 static void put_u32(json_writer_t *w, const char *key, uint32_t value)
@@ -15,13 +16,11 @@ static void put_num(json_writer_t *w, const char *key, p1_num_t n)
     }
 }
 
-/* The meter's clock is local time in the Netherlands, Belgium and Luxembourg. */
 static void put_time(json_writer_t *w, const char *key, const p1_time_t *t)
 {
     if (t->present) {
         json_writer_key(w, key);
-        json_writer_put(w, "\"20%02u-%02u-%02uT%02u:%02u:%02u+0%d:00\"", t->year, t->month, t->day,
-                        t->hour, t->minute, t->second, t->summer ? 2 : 1);
+        json_put_time(w, t);
     }
 }
 

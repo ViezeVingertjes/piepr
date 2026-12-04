@@ -22,6 +22,18 @@ without anyone looking at it.
   its tab is hidden. It answers only to `piepr.local`, `piepr` and its address: a
   request under another name gets a redirect to the address (the page) or a 403 (the
   JSON).
+- Usage history: a reading of the meter's counters every quarter-hour, hour and day,
+  each kind in a ring of flash sectors of its own in `store`. A record is 32 bytes with
+  a checksum and is whole or not there: a power cut during a write costs that record,
+  one during an erase the oldest sector of that ring, never more. A sector is erased
+  only when its ring comes round to it: about a hundred times a year for the busiest. A
+  telegram only counts when it fits the one before it (the same meter, a few minutes
+  later at most, no counter lower, no impossible jump), and a clock that keeps jumping
+  can't make the flash wear faster: every ring has a budget of twice its normal writes.
+  A record is written by the reader's task after the telegram went to the readers, with
+  no flash reads on an ordinary telegram. The last hour's minutes are in memory. No
+  allocation: about 1.3 KB of static state. The rules are `lib/histcore`'s, tested on a
+  pretend flash with a power cut at every byte.
 - WiFi: strongest AP for the SSID; reconnects forever with back-off; a lost IP
   forces a fresh connect; restart after 15 min offline; [automatic recovery](../README.md#automatic-recovery).
 - Silent failures: restart if readers were seen and none for 30 min while

@@ -5,6 +5,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "meter/history.h"
 #include "p1_ident.h"
 #include "p1_parse.h"
 
@@ -37,6 +38,8 @@ void meter_status_keep(const uint8_t *telegram, size_t len)
     s_status.values = s_parsed;
     s_last_ok_us = esp_timer_get_time();
     xSemaphoreGive(s_lock);
+
+    history_keep(&s_parsed, meter);
 }
 
 void meter_status_reject(p1_framer_result_t why)

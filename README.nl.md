@@ -19,6 +19,9 @@ cloud voor nodig: je metingen blijven op je eigen netwerk.
 - Werkt met Nederlandse en Belgische slimme meters
 - Heeft een eigen statuspagina op `http://piepr.local`. Daar zie je wat je op dit moment
   verbruikt, je meterstanden en of Piepr je meter goed uitleest
+- Laat zien wat je vandaag, deze week en deze maand hebt verbruikt aan stroom en gas, in
+  cijfers en in staafjes per kwartier, uur en dag. Piepr onthoudt dat zelf, drie maanden
+  lang: je hebt er geen ander programma voor nodig
 - Werkt met alle software die P1-gegevens kan lezen: Home Assistant (DSMR Smart Meter),
   Domoticz (P1 Smart Meter with LAN interface), DSMR-reader of een script dat je zelf
   schrijft. Je vindt Piepr op `piepr.local`, poort `8088`, en er kunnen 5 programma's
@@ -59,7 +62,7 @@ Wil je Piepr later met een ander wifi-netwerk verbinden? Houd dan de **BOOT**-kn
 ongeveer 5 seconden ingedrukt, tot het lampje dubbel knippert.
 
 <p align="center">
-  <img src="assets/status-page.nl.png" alt="De statuspagina van Piepr op een computer en op een telefoon: op dit moment 412 W verbruik, de meterstanden en het aantal telegrammen dat is binnengekomen" width="820">
+  <img src="assets/status-page.nl.png" alt="De statuspagina van Piepr op een computer en op een telefoon: op dit moment 412 W verbruik, het verbruik van vandaag, deze week en deze maand met een staafje per kwartier van vandaag, de meterstanden en het aantal telegrammen dat is binnengekomen" width="820">
 </p>
 
 | Lampje | Wat het betekent |

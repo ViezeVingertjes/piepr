@@ -1,7 +1,8 @@
 # The status API
 
 What the [status page](../README.md#status-page) shows, as JSON, for a script or a dashboard.
-It needs no sign-in and changes nothing on the device.
+It needs no sign-in and changes nothing on the device. What was used over time is in the
+[history API](history-api.md).
 
 Ask for it at `piepr.local`, `piepr` or the IP address (a second Piepr on the network
 is `piepr-2.local`). Under any other name, such as

@@ -1,18 +1,28 @@
 /* The pieces the setup page and the status page are built from. */
 
-/* The two languages in the bar at the top: Nederlands first, this page's underlined. */
-.lang {
+/* A row of choices, the chosen one underlined, as on piepr.nl: the two languages
+ * in the bar at the top (Nederlands first), and the choices of the status page. */
+.lang,
+.pick {
   display: flex;
+  align-items: baseline;
   gap: 1.1em;
   font-size: .9375rem;
 }
-.lang > * {
+.lang > *,
+.pick > * {
   padding: .3em 0;
   border-bottom: 3px solid transparent;
   color: inherit;
   text-decoration: none;
 }
-.lang b {
+.lang a:hover,
+.pick > :hover {
+  border-bottom-color: rgba(128, 128, 128, .5);
+  border-bottom-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+.lang b,
+.pick [aria-pressed=true] {
   border-bottom-color: currentColor;
 }
 .lang [lang=nl] {
