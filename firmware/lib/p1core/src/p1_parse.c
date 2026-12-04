@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "ascii.h"
+#include "crc16.h"
 
 /* A line is "OBIS(value)(value)...": the OBIS code, then one or more groups. */
 typedef struct {
@@ -251,6 +252,12 @@ static void parse_line(parser_t *p, span_t line)
     if (span_is(obis, "0-0:1.0.0")) {
         if (group(groups, 0, &g)) {
             parse_time(g, &p->out->time);
+        }
+        return;
+    }
+    if (span_is(obis, "0-0:96.1.1")) {
+        if (group(groups, 0, &g) && g.len > 0) {
+            p->out->equipment = (p1_num_t){ crc16_arc(g.s, g.len), true };
         }
         return;
     }

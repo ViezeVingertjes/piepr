@@ -102,6 +102,7 @@ function render(s) {
     if (live && shown !== null) { $("dot").classList.add("beat"); }
     shown = t.ok;
   }
+  usage(seen ? s.meter : null, t.ok);
   $("meter").hidden = !seen;
   device(s);
   $("values").hidden = false;
@@ -109,21 +110,30 @@ function render(s) {
   document.body.className = live ? "reading" : !seen && s.uptime_s * 1000 < QUIET_MS ? "starting" : "quiet";
 }
 
-/* One request at a time, and none while nobody is looking. Piepr is gone when
+/* What Piepr answers at `url`, as JSON. Fails when it isn't a good answer, or
+ * when none came within `ms`. */
+function getJson(url, ms) {
+  var stop = new AbortController();
+  var timer = setTimeout(function () { stop.abort(); }, ms);
+  var done = function () { clearTimeout(timer); };
+  var answer = fetch(url, { cache: "no-store", signal: stop.signal }).then(function (r) {
+    if (!r.ok) { throw new Error(r.status); }
+    return r.json();
+  });
+  answer.then(done, done);
+  return answer;
+}
+
+/* One request at a time, none while history is on its way (usage.js: its answer
+ * would keep this one waiting), and none while nobody is looking. Piepr is gone when
  * FAILS requests in a row got no answer; what was shown stays, dimmed. */
 function poll() {
-  if (busy || document.hidden) { return; }
+  if (busy || asking || document.hidden) { return; }
   busy = true;
-  var stop = new AbortController();
-  var timer = setTimeout(function () { stop.abort(); }, TIMEOUT_MS);
-  fetch("api/status", { cache: "no-store", signal: stop.signal })
-    .then(function (r) {
-      if (!r.ok) { throw new Error(r.status); }
-      return r.json();
-    })
+  getJson("api/status", TIMEOUT_MS)
     .then(function (s) { fails = 0; render(s); })
     .catch(function () { if (++fails >= FAILS) { document.body.className = "gone"; } })
-    .then(function () { clearTimeout(timer); busy = false; });
+    .then(function () { busy = false; });
 }
 
 /* Back in sight: what is on the page may be hours old until Piepr answers. */

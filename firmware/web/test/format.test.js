@@ -62,3 +62,57 @@ test("a phase's power, voltage and current", () => {
   assert.deepEqual(Array.from(f.phaseValues({ delivered_w: 0, returned_w: 250 })), [-250, undefined, undefined]);
   assert.deepEqual(Array.from(f.phaseValues({})), [undefined, undefined, undefined]);
 });
+
+test("an amount used has three figures or so, and no thousands mark", () => {
+  assert.equal(f.amount(6.4249, "kWh"), "6.42\u00a0kWh");
+  assert.equal(f.amount(0, "kWh"), "0.00\u00a0kWh");
+  assert.equal(f.amount(41.3, "kWh"), "41.30\u00a0kWh");
+  assert.equal(f.amount(99.996, "kWh"), "100.0\u00a0kWh");
+  assert.equal(f.amount(182.36, "kWh"), "182.4\u00a0kWh");
+  assert.equal(f.amount(1234.4, "kWh"), "1234\u00a0kWh");
+  assert.equal(nl.amount(3.214, "m\u00b3"), "3,21\u00a0m\u00b3");
+  assert.equal(f.amount(undefined, "kWh"), "–");
+});
+
+test("a time and a date on the meter's clock, in the page's language", () => {
+  const wall = Date.UTC(2026, 11, 4, 15, 23);
+  assert.equal(f.clock(wall), "15:23");
+  assert.equal(f.clock(Date.UTC(2026, 11, 4, 0, 5)), "00:05");
+  assert.equal(f.dateText(wall), "Fri 4 Dec");
+  assert.equal(nl.dateText(wall), "vr 4 dec");
+  assert.equal(f.dateText(wall, true), "4 Dec");
+  assert.equal(f.monthText(wall), "December 2026");
+  assert.equal(nl.monthText(wall), "december 2026");
+});
+
+test("the lines behind the bars are a round step apart, four of them at most", () => {
+  assert.equal(f.roundStep(656, 1), 200);
+  assert.equal(f.roundStep(446, 1), 200);
+  assert.equal(f.roundStep(400, 1), 100);
+  assert.equal(f.roundStep(1900, 1), 500);
+  assert.equal(f.roundStep(1000, 1), 500);
+  assert.equal(f.roundStep(4000, 1), 1000);
+  assert.equal(f.roundStep(13.43, .001), 5);
+  assert.equal(f.roundStep(.43, .001), .2);
+  assert.equal(f.roundStep(.08, .001), .02);
+});
+
+test("a step is no smaller than what the counters can tell apart", () => {
+  assert.equal(f.roundStep(3, 1), 1);
+  assert.equal(f.roundStep(.4, 1), 1);
+  assert.equal(f.roundStep(.0012, .001), .001);
+  assert.equal(f.roundStep(0, 1), 1);
+});
+
+test("a value on the scale has the decimals of the step, and no thousands mark", () => {
+  assert.equal(f.onScale(600, 200, "W"), "600\u00a0W");
+  assert.equal(f.onScale(2000, 1000), "2000");
+  assert.equal(f.onScale(1.5, .5, "kW"), "1.5\u00a0kW");
+  assert.equal(nl.onScale(1.5, .5), "1,5");
+  assert.equal(f.onScale(1, .5), "1.0");
+  assert.equal(f.onScale(.2 * 3, .2, "m³"), "0.6\u00a0m³");
+  assert.equal(f.onScale(.15, .05), "0.15");
+  assert.equal(f.onScale(.003, .001), "0.003");
+  assert.equal(f.onScale(0, .2), "0");
+});
+

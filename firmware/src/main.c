@@ -9,6 +9,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "gen/version_gen.h"
+#include "meter/history.h"
 #include "meter/p1_reader.h"
 #include "net/mdns_announce.h"
 #include "net/saved_network.h"
@@ -222,6 +223,7 @@ void app_main(void)
     station_start(nvs_ok, has_wifi ? &creds : NULL);
     mdns_announce_start();
     tcp_server_start();
+    history_start();
     p1_reader_start(TELEGRAM_SINKS, sizeof(TELEGRAM_SINKS) / sizeof(TELEGRAM_SINKS[0]));
     status_page_start();
     if (nvs_ok) {

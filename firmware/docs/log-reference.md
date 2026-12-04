@@ -43,6 +43,13 @@ chip itself.
 | `tcp: client sent data (not allowed), disconnected` | readers must only read |
 | `tcp: client dropped (too slow, sent N) / (send error N) (n/5)` | reader too slow or gone |
 | `tcp: client slot N connection error (errno N)` | aborted/reset (113 keepalive timeout, 104 reset by peer) |
+| `history: usage history in "store"`, or with `, empty` | start-up: quarter-hours, hours and days are kept in the flash partition `store`; empty on a new Piepr |
+| `history: no "store" partition: no usage history, only the last hour at /api/history` | the flash layout is an older one without `store`, and the status page has no Usage: install the release image once |
+| `history: the quarter-hours / hours / days were written by a later firmware: left alone, not shown` | an older firmware was installed over a newer one; its history is kept for when the newer one returns |
+| `history: the … can't be read from flash: not kept` | the flash didn't answer for that part; the other parts and the stream go on |
+| `history: a new series of readings starts: the first, another meter, or a clock or counter that went back` | usage is not counted across this moment. Normal once on a new Piepr and after moving it to another meter |
+| `history: a record didn't reach the flash; trying again with the next` | a write failed its check; said once, until a record is written again |
+| `history: more records than the flash is given in this time: they wait` | a meter clock that keeps jumping, or a pretend meter that runs fast, would wear the flash; records are written at twice the normal rate at most |
 | `p1: reading P1 on GPIO4, 115200 baud, inverted` | UART up (GPIO4 on the SuperMini, GPIO9 on the XIAO ESP32-S3) |
 | `p1: telegrams arriving from "…" (N bytes each)` | the first valid telegram, with the meter's own type name; shown again when telegrams return after a silent minute |
 | `p1: last 60s: ok N, crc N, overflow N, cut off N, uart errors N; last valid telegram Ns ago` | every minute; DSMR 4: `ok 6`, the rest 0. `cut off`: telegrams that stopped halfway, the next one starting in their place |

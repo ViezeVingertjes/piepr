@@ -20,6 +20,9 @@ available on your own network. No app, no account, no cloud.
   interface), DSMR-reader, or your own script; up to 5 at the same time
 - A status page at `http://piepr.local`: is it reading the meter, the power right
   now, the meter readings
+- What you used today, this week and this month, as figures and as bars per
+  quarter-hour, hour and day, for electricity and gas. Piepr keeps three months of it
+  itself, so it needs no other software
 - WiFi setup from your phone, with a list of nearby networks
 - Recovers by itself: when it can't join your WiFi, the setup hotspot comes back and
   says why
@@ -50,7 +53,7 @@ To change the WiFi later, hold the **BOOT** button until the light double-blinks
 (about 5 seconds).
 
 <p align="center">
-  <img src="assets/status-page.png" alt="Piepr's status page on a computer and on a phone: 412 W in use right now, the meter readings and how many telegrams arrived" width="820">
+  <img src="assets/status-page.png" alt="Piepr's status page on a computer and on a phone: 412 W in use right now, what was used today, this week and this month with a bar per quarter-hour of today, the meter readings and how many telegrams arrived" width="820">
 </p>
 
 | Light | Meaning |

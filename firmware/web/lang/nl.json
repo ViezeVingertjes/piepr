@@ -67,5 +67,22 @@
   "You can switch your phone back to your own WiFi. If Piepr can’t connect, {SETUP_AP_SSID} returns in about 5 minutes.": "Je kunt je telefoon weer met je eigen wifi verbinden. Lukt het Piepr niet, dan is {SETUP_AP_SSID} na ongeveer 5 minuten terug.",
   "Scan failed. Still on {SETUP_AP_SSID}? Tap ↻ to retry.": "Het zoeken is niet gelukt. Zit je nog op {SETUP_AP_SSID}? Tik dan op ↻ om het opnieuw te proberen.",
   "No reply. If Piepr’s light stays on, it’s saved; otherwise rejoin {SETUP_AP_SSID} and try again.": "Piepr geeft geen antwoord. Blijft het lampje branden, dan is alles opgeslagen. Zo niet, verbind dan opnieuw met {SETUP_AP_SSID} en probeer het nog een keer.",
-  "Name: 1&ndash;{WIFI_SSID_MAX_LEN} characters. Password: {WIFI_PASS_MIN_LEN}&ndash;{WIFI_PASS_MAX_LEN} characters, or empty for an open network.": "Naam: 1&ndash;{WIFI_SSID_MAX_LEN} tekens. Wachtwoord: {WIFI_PASS_MIN_LEN}&ndash;{WIFI_PASS_MAX_LEN} tekens, of leeg als het netwerk geen wachtwoord heeft."
+  "Name: 1&ndash;{WIFI_SSID_MAX_LEN} characters. Password: {WIFI_PASS_MIN_LEN}&ndash;{WIFI_PASS_MAX_LEN} characters, or empty for an open network.": "Naam: 1&ndash;{WIFI_SSID_MAX_LEN} tekens. Wachtwoord: {WIFI_PASS_MIN_LEN}&ndash;{WIFI_PASS_MAX_LEN} tekens, of leeg als het netwerk geen wachtwoord heeft.",
+  "Usage": "Verbruik",
+  "Electricity": "Stroom",
+  "Used": "Verbruikt",
+  "Returned": "Teruggeleverd",
+  "Today": "Vandaag",
+  "Yesterday": "Gisteren",
+  "This week": "Deze week",
+  "This month": "Deze maand",
+  "Standby": "Sluipverbruik",
+  "Hour": "Uur",
+  "Day": "Dag",
+  "Month": "Maand",
+  "Earlier": "Eerder",
+  "Later": "Later",
+  "Usage per period; the arrow keys choose a bar": "Verbruik per periode; kies een staaf met de pijltjestoetsen",
+  "Last hour": "Afgelopen uur",
+  "since {time}": "sinds {time}"
 }

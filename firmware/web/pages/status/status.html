@@ -23,6 +23,56 @@ Piepr
 <dl class="rows bad" id="gone">
   <div class="row"><dt>[[Connection to Piepr]]</dt><dd>[[lost, trying again]]</dd></div>
 </dl>
+<section id="usage" hidden>
+  <div class="cols">
+    <div>
+      <div class="head">
+        <h2>[[Usage]]</h2>
+        <div class="pick" id="kind" hidden>
+          <button type="button" value="e" data-label="[[Electricity]]">[[Electricity]]</button>
+          <button type="button" value="g" data-label="Gas">Gas</button>
+        </div>
+      </div>
+      <table class="totals" id="totals">
+        <thead>
+          <tr><td></td><th scope="col"><i class="key"></i>[[Used]]</th><th scope="col"><i class="key back"></i>[[Returned]]</th></tr>
+        </thead>
+        <tbody>
+          <tr id="total-today"><th scope="row">[[Today]]<span class="muted"></span></th><td></td><td></td></tr>
+          <tr id="total-yesterday"><th scope="row">[[Yesterday]]<span class="muted"></span></th><td></td><td></td></tr>
+          <tr id="total-week"><th scope="row">[[This week]]<span class="muted"></span></th><td></td><td></td></tr>
+          <tr id="total-month"><th scope="row">[[This month]]<span class="muted"></span></th><td></td><td></td></tr>
+          <tr id="total-standby"><th scope="row">[[Standby]]<span class="muted"></span></th><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="head">
+        <div class="pick" id="view">
+          <button type="button" value="hour" data-label="[[Hour]]">[[Hour]]</button>
+          <button type="button" value="day" data-label="[[Day]]">[[Day]]</button>
+          <button type="button" value="month" data-label="[[Month]]">[[Month]]</button>
+        </div>
+        <div class="walk">
+          <button type="button" id="back" aria-label="[[Earlier]]">&lsaquo;</button>
+          <span id="when"></span>
+          <button type="button" id="on" aria-label="[[Later]]">&rsaquo;</button>
+        </div>
+      </div>
+      <div class="chart" id="chart" tabindex="0" role="group" aria-label="[[Usage per period; the arrow keys choose a bar]]">
+        <div class="unit muted" id="unit"></div>
+        <div class="graph">
+          <div class="lines muted" id="lines" aria-hidden="true"></div>
+          <div class="plot" id="plot"><i id="base"></i></div>
+        </div>
+        <div class="axis muted" id="axis"></div>
+      </div>
+      <div class="detail" aria-live="polite">
+        <div class="row"><span id="bar-when"></span><b id="bar-what"></b></div>
+      </div>
+    </div>
+  </div>
+</section>
 <div class="cols" id="values" hidden>
   <section id="meter" hidden>
     <h2>[[Meter readings]]</h2>
@@ -54,4 +104,6 @@ Piepr
 [[>shared/js/text.js]]
 [[>shared/js/bars.js]]
 [[>pages/status/format.js]]
+[[>pages/status/history.js]]
+[[>pages/status/usage.js]]
 [[>pages/status/status.js]]

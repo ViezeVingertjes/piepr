@@ -21,8 +21,9 @@
 /* The tick that drives the status LED and polls the setup button */
 #define UI_TICK_MS 125
 
-/* Tasks: the reader outranks the server so P1 bytes are never starved. */
-#define P1_READER_TASK_STACK  4096
+/* Tasks: the reader outranks the server so P1 bytes are never starved. Its stack
+ * also carries the usage history's flash writes (meter/history.c). */
+#define P1_READER_TASK_STACK  6144
 #define P1_READER_TASK_PRIO   6
 #define TCP_SERVER_TASK_STACK 4096
 #define TCP_SERVER_TASK_PRIO  5
@@ -40,15 +41,16 @@
 
 /* Log tags, one per module. main.c shows these at INFO and keeps ESP-IDF's own
  * components to warnings and errors. */
-#define LOG_TAG_MAIN   "main"
-#define LOG_TAG_CREDS  "wifi_creds"
-#define LOG_TAG_NET    "net" /* not "wifi": that is the WiFi driver's own tag */
-#define LOG_TAG_SETUP  "setup"
-#define LOG_TAG_BUTTON "button"
-#define LOG_TAG_MDNS   "mdns"
-#define LOG_TAG_TCP    "tcp"
-#define LOG_TAG_P1     "p1"
-#define LOG_TAG_WEB    "web"
+#define LOG_TAG_MAIN    "main"
+#define LOG_TAG_CREDS   "wifi_creds"
+#define LOG_TAG_NET     "net" /* not "wifi": that is the WiFi driver's own tag */
+#define LOG_TAG_SETUP   "setup"
+#define LOG_TAG_BUTTON  "button"
+#define LOG_TAG_MDNS    "mdns"
+#define LOG_TAG_TCP     "tcp"
+#define LOG_TAG_P1      "p1"
+#define LOG_TAG_HISTORY "history"
+#define LOG_TAG_WEB     "web"
 #define LOG_TAGS                                                                                   \
-    { LOG_TAG_MAIN, LOG_TAG_CREDS, LOG_TAG_NET, LOG_TAG_SETUP, LOG_TAG_BUTTON,                     \
-      LOG_TAG_MDNS, LOG_TAG_TCP,   LOG_TAG_P1,  LOG_TAG_WEB }
+    { LOG_TAG_MAIN, LOG_TAG_CREDS, LOG_TAG_NET, LOG_TAG_SETUP,   LOG_TAG_BUTTON,                   \
+      LOG_TAG_MDNS, LOG_TAG_TCP,   LOG_TAG_P1,  LOG_TAG_HISTORY, LOG_TAG_WEB }

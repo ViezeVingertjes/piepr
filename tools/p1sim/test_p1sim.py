@@ -56,6 +56,31 @@ class P1Sim(unittest.TestCase):
         counted = reading(p1sim.telegram(5, 3600), "1.8.2") - reading(p1sim.telegram(5, 0), "1.8.2")
         self.assertAlmostEqual(counted, added_up, delta=0.005)
 
+    def test_the_clock_can_start_at_a_given_moment(self):
+        start = p1sim.parse_start("2026-12-01 23:59")
+        self.assertEqual(start, p1sim.parse_start("2026-12-01 23:59:00"))
+        self.assertEqual(p1sim.parse_start("2026-12-01 23:59:30") - start, 30)
+        first = p1sim.telegram(5, 0, start)
+        self.assertIn(b"0-0:1.0.0(261201235900", first)
+        with self.assertRaises(p1sim.argparse.ArgumentTypeError):
+            p1sim.parse_start("tomorrow")
+
+    def test_the_clock_can_run_faster(self):
+        start = p1sim.parse_start("2026-12-01 23:59")
+        # DSMR 5 at 60 times the speed: a minute a telegram.
+        self.assertIn(b"0-0:1.0.0(261202000000", p1sim.telegram(5, 1, start, 60.0))
+        self.assertIn(b"0-0:1.0.0(261202001500", p1sim.telegram(5, 16, start, 60.0))
+        # DSMR 4: ten seconds a telegram, so ten minutes at that speed.
+        self.assertIn(b"0-0:1.0.0(261202000900", p1sim.telegram(4, 1, start, 60.0))
+
+    def test_the_counters_keep_up_with_a_faster_clock(self):
+        # An hour on the meter's clock is an hour of use, however fast it went by.
+        fast = reading(p1sim.telegram(5, 60, speed=60.0), "1.8.2") - reading(p1sim.telegram(5, 0, speed=60.0), "1.8.2")
+        real = reading(p1sim.telegram(5, 3600), "1.8.2") - reading(p1sim.telegram(5, 0), "1.8.2")
+        self.assertAlmostEqual(fast, real, places=3)
+        self.assertEqual(reading(p1sim.telegram(5, 60, speed=60.0), "1.7.0", b"kW"),
+                         reading(p1sim.telegram(5, 3600), "1.7.0", b"kW"))
+
     def test_gas_reading_belongs_to_its_timestamp(self):
         def gas(when):
             return re.search(rb"0-1:24\.2\.1\((\d{12})[WS]\)\((\d+\.\d+)\*m3\)", p1sim.telegram(5, 0, when)).groups()

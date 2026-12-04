@@ -14,12 +14,17 @@
 #define LANG_QUERY_MAX      16 /* "lang=nl"; a longer query is none of ours */
 #define HOST_MAX            64 /* a longer Host header is no name of ours */
 
-esp_err_t web_send(httpd_req_t *req, const char *status, const char *type, const void *body,
-                   size_t len)
+void web_begin(httpd_req_t *req, const char *status, const char *type)
 {
     httpd_resp_set_status(req, status);
     httpd_resp_set_type(req, type);
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+}
+
+esp_err_t web_send(httpd_req_t *req, const char *status, const char *type, const void *body,
+                   size_t len)
+{
+    web_begin(req, status, type);
     return httpd_resp_send(req, body, (ssize_t)len);
 }
 

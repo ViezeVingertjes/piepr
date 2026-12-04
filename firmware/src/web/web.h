@@ -32,6 +32,10 @@ esp_err_t web_start(httpd_config_t *config, const httpd_uri_t *uris, size_t coun
  * host_check.h): only then may it be given the readings. */
 bool web_host_allowed(httpd_req_t *req);
 
+/* What every answer starts with: this status and content type, never to be cached.
+ * For an answer that is sent in pieces; web_send() does it itself. */
+void web_begin(httpd_req_t *req, const char *status, const char *type);
+
 /* Sends `body` with this status and content type, never to be cached. */
 esp_err_t web_send(httpd_req_t *req, const char *status, const char *type, const void *body,
                    size_t len);

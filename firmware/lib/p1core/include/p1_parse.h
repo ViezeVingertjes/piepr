@@ -41,6 +41,8 @@ typedef struct {
     p1_num_t current_ma[P1_PHASES];        /* 1-0:31/51/71.7.0, milliamps */
     p1_num_t gas_l;                        /* 0-n:24.2.1 (Belgium: 24.2.3), litres */
     p1_time_t gas_time;                    /* when the gas meter took that reading */
+    p1_num_t equipment; /* 0-0:96.1.1: a checksum (CRC-16) of the meter's own id, to tell
+                           one meter from another; the id itself is not kept */
 } p1_values_t;
 
 /* Fills `out` from one complete telegram (`len` bytes), as p1_framer_telegram()
@@ -48,5 +50,5 @@ typedef struct {
  * counts. Gas is taken from the first channel that says it is a gas meter
  * (device type 3), else from the first that doesn't say. Dates are checked
  * against the length of the month (29 February is always allowed). Returns the number of values
- * found. */
+ * found; `equipment` is not counted as one. */
 size_t p1_parse(const uint8_t *telegram, size_t len, p1_values_t *out);
