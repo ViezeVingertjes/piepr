@@ -36,6 +36,12 @@ function amount(value, unit) {
   return number(value, unit, digits, digits, true);
 }
 
+/* Energy used, given in watt-hours, written as power is: whole watt-hours up to
+ * a kilowatt-hour, kilowatt-hours from there. */
+function wattHours(value) {
+  return missing(value) || Math.abs(Math.round(value)) < 1000 ? number(missing(value) ? value : Math.round(value), "Wh", 0) : amount(value / 1000, "kWh");
+}
+
 /* How far apart the lines behind the bars are when the bars reach `size`: 1, 2
  * or 5 times a power of ten, so that there are four lines at most, and `least`
  * at least: what the counters can tell apart. */

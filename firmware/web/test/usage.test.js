@@ -121,7 +121,11 @@ test("a history that started today says the time alone", async () => {
   const p = await filled("12-04 15:05", 8150, ring(row("12-04 14:40", 8000)),
     ring(row("12-04 14:40", 8000), row("12-04 14:45", 8020), row("12-04 15:00", 8100)), ring(row("12-04 14:40", 8000), row("12-04 15:00", 8100)));
   assert.equal(p.$("since").textContent, "Counted since 14:40");
-  assert.equal(p.$("total-today").children[1].textContent, "0.15\u00a0kWh");
+  assert.equal(p.$("total-today").children[1].textContent, "150\u00a0Wh");
+  p.click(p.$("view").children[2]); /* the month: its scale is in Wh too while it stays under a kWh */
+  assert.equal(p.$("unit").textContent, "Wh");
+  assert.deepEqual(p.$("lines").children.map((e) => e.textContent), ["150", "100", "50", "0"]);
+  assert.equal(p.$("bar-what").textContent, "150\u00a0Wh");
 });
 
 test("with history from before this month nothing is said about since when", async () => {

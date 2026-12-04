@@ -116,3 +116,13 @@ test("a value on the scale has the decimals of the step, and no thousands mark",
   assert.equal(f.onScale(0, .2), "0");
 });
 
+
+test("energy used is whole watt-hours up to a kilowatt-hour, kilowatt-hours from there, as power is", () => {
+  assert.equal(f.wattHours(0), "0\u00a0Wh");
+  assert.equal(f.wattHours(90.4), "90\u00a0Wh");
+  assert.equal(f.wattHours(999.4), "999\u00a0Wh");
+  assert.equal(f.wattHours(999.6), "1.00\u00a0kWh");
+  assert.equal(f.wattHours(3321), "3.32\u00a0kWh");
+  assert.equal(nl.wattHours(244900), "244,9\u00a0kWh");
+  assert.equal(f.wattHours(undefined), "–");
+});

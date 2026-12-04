@@ -92,9 +92,11 @@ function both(a, b) { return known(a) || known(b) ? (a || 0) + (b || 0) : null; 
 function figure(r, value, write) {
   return !r.any || value === null ? NONE : (r.estimate ? "≈ " : "") + write(value);
 }
-/* An amount in kWh or m³, and the same from Wh or litres. */
-function sizeText(value) { return amount(value, UNIT[kind]); }
-function energy(value) { return sizeText(value / 1000); }
+/* An amount given in Wh or litres: gas in m³, as the bill has it, electricity in
+ * Wh up to a kWh, as the power at the top is in W up to a kW. And the same for
+ * an amount in kWh or m³. */
+function energy(value) { return kind === "g" ? amount(value / 1000, UNIT.g) : wattHours(value); }
+function sizeText(value) { return energy(value * 1000); }
 
 /* The pressed one of a row of choices. */
 function press(id, value) {
@@ -218,8 +220,10 @@ function place(e, css) {
 /* The lines the bars are measured against, `up` above the line they stand on
  * and `down` under it, each with its value; above them, what they are in. */
 function drawLines(up, down, step, power) {
-  var big = power && Math.max(up, down) * step >= 1000, by = big ? 1000 : 1;
-  var unit = power ? big ? "kW" : "W" : UNIT[kind];
+  var top = Math.max(up, down) * step;
+  var big = power && top >= 1000, small = !power && kind === "e" && top < 1; /* in kW from a kW, in Wh under a kWh */
+  var by = big ? 1000 : small ? .001 : 1;
+  var unit = power ? big ? "kW" : "W" : small ? "Wh" : UNIT[kind];
   var all = [up, down, step, unit].join();
   if (lined === all) { return; }
   lined = all;

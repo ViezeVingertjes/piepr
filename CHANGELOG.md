@@ -2,10 +2,13 @@
 
 ## Unreleased
 
-- Usage on the status page, three touch-ups: without a gas meter the rules under *Usage*
-  and the bars are level again; a history that started within the period says so once,
-  under the totals (*Counted since 21:08*), not on every row; and there is room around
-  the dash of a time span: `21:15 – 21:30`
+- Usage on the status page writes energy as it writes power: whole watt-hours up to a
+  kilowatt-hour (`90 Wh`), kilowatt-hours from there (`3.32 kWh`), on the scale behind the
+  bars too. Gas stays in m³
+- Usage, three touch-ups: without a gas meter the rules under *Usage* and the bars are
+  level again; a history that started within the period says so once, under the totals
+  (*Counted since 21:08*), not on every row; and there is room around the dash of a time
+  span: `21:15 – 21:30`
 
 ## 2.1.0 - 2026-12-04
 
