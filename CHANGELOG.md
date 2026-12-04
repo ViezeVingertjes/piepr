@@ -1,19 +1,21 @@
 # Changelog
 
-## Unreleased
+## 2.1.0 - 2026-12-04
 
 - **Usage on the status page.** What the house used today, yesterday, this week and this
-  month, the standby of last night, and bars: the last hour per minute, a day per
-  quarter-hour, a month per day, three months back, each against a scale. For electricity and
-  gas, and with what was returned in a house with solar panels. Piepr keeps the history
-  itself, in a part of the flash that an update leaves alone, at about a hundred erases
-  a year. It starts counting from the moment this version is installed
+  month, the standby of last night, and bars against a scale: the last hour per minute, a
+  day per quarter-hour, a month per day, three months back. For electricity and gas, and
+  with what was returned in a house with solar panels. Piepr keeps the history itself, in
+  a part of the flash that an update leaves alone, at about a hundred erases a year. It
+  starts counting from the moment this version is installed
 - The history is also at `/api/history`, per tariff, for scripts: see the
   [history API](firmware/docs/history-api.md)
 - `tools/p1sim` can start its clock at a given moment and run it up to twice as fast
   (`--start`, `--speed`), to see midnight and a new day of history come by sooner
 - The [circuit board](hardware/pcb), still revision B, joins its ground on the top and the
   bottom with vias every few millimetres
+- Installing 2.1.0 goes over USB, from [piepr.nl/installeren](https://piepr.nl/installeren/)
+  or by hand, and clears the saved WiFi network: set it up again from your phone
 
 ## 2.0.1 - 2026-12-01
 
