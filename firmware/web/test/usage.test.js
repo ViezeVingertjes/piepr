@@ -67,6 +67,7 @@ test("a minute that starts while the last hour is on its way is asked for again"
   await p.settle();
   assert.deepEqual(p.sent(5), ["api/history?resolution=minute", "api/history?resolution=minute"]);
   assert.equal(p.$("when").textContent, "Last hour");
+  assert.equal(p.$("bar-when").textContent, "14:06 – 15:06"); /* with room around the dash */
 });
 
 test("the status isn't asked for while history is on its way: Piepr answers one at a time", async () => {
@@ -106,4 +107,24 @@ test("with nothing used the 0 stands at the line the bars would stand on", async
   assert.equal(p.$("usage").hidden, false);
   assert.deepEqual(p.$("lines").children.map((e) => [e.textContent, e.style.top]), [["0", "100.00%"]]);
   assert.equal(p.$("base").style.cssText, "top:100%");
+});
+
+test("totals that start before the history say since when, once, under the table", async () => {
+  const p = await filled("12-04 15:05", 8150, DAYS, QUARTERS, HOURS); /* the first reading: Thursday 3 December, in this week and month */
+  assert.deepEqual(["today", "yesterday", "week", "month"].map((name) => p.$("total-" + name).children[0].textContent),
+    ["Today", "Yesterday", "This week", "This month"]);
+  assert.equal(p.$("since").hidden, false);
+  assert.equal(p.$("since").textContent, "Counted since 3 Dec 00:00");
+});
+
+test("a history that started today says the time alone", async () => {
+  const p = await filled("12-04 15:05", 8150, ring(row("12-04 14:40", 8000)),
+    ring(row("12-04 14:40", 8000), row("12-04 14:45", 8020), row("12-04 15:00", 8100)), ring(row("12-04 14:40", 8000), row("12-04 15:00", 8100)));
+  assert.equal(p.$("since").textContent, "Counted since 14:40");
+  assert.equal(p.$("total-today").children[1].textContent, "0.15\u00a0kWh");
+});
+
+test("with history from before this month nothing is said about since when", async () => {
+  const p = await filled("12-04 15:05", 8150, ring(row("11-30 00:00", 500), row("12-03 00:00", 1000), row("12-04 00:00", 5000)), QUARTERS, HOURS);
+  assert.equal(p.$("since").hidden, true);
 });

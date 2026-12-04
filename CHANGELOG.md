@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Usage on the status page, three touch-ups: without a gas meter the rules under *Usage*
+  and the bars are level again; a history that started within the period says so once,
+  under the totals (*Counted since 21:08*), not on every row; and there is room around
+  the dash of a time span: `21:15 – 21:30`
+
 ## 2.1.0 - 2026-12-04
 
 - **Usage on the status page.** What the house used today, yesterday, this week and this

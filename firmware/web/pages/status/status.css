@@ -133,6 +133,12 @@ dd.text {
 .head h2 {
   margin: 0;
 }
+/* Without a gas meter the choice keeps its room, so that the rule under this
+ * head stays level with the one beside it. */
+#kind[hidden] {
+  display: flex !important;
+  visibility: hidden;
+}
 /* The choices (components.css) are buttons here, and so are the steps ‹ › to
  * another day or month. */
 .pick button,

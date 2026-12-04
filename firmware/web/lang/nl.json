@@ -84,5 +84,5 @@
   "Later": "Later",
   "Usage per period; the arrow keys choose a bar": "Verbruik per periode; kies een staaf met de pijltjestoetsen",
   "Last hour": "Afgelopen uur",
-  "since {time}": "sinds {time}"
+  "Counted since {time}": "Geteld sinds {time}"
 }

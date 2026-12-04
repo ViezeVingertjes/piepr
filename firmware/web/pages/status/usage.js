@@ -105,16 +105,17 @@ function drawTotals() {
   var gas = kind === "g", today = dayStart(now);
   var all = totals(line, gas ? line.gas : line.points, gas ? GAS_LEAD_MS : 0);
   $("totals").className = returns ? "totals" : "totals one";
+  var since = null; /* the first reading, when a total starts before it: the same moment for each */
   ["today", "yesterday", "week", "month"].forEach(function (name) {
-    var r = all[name], cells = $("total-" + name).children, since = "";
-    if (r.since !== null) {
-      var wall = wallOf(line, r.since);
-      since = " " + fill("[[since {time}]]", { time: name === "yesterday" || dayStart(wall) === today ? clock(wall) : dateText(wall, true) });
-    }
-    show(cells[0].lastChild, since);
+    var r = all[name], cells = $("total-" + name).children;
+    if (r.since !== null) { since = wallOf(line, r.since); }
     show(cells[1], figure(r, gas ? r.v[0] : both(r.v[0], r.v[1]), energy));
     show(cells[2], figure(r, both(r.v[2], r.v[3]), energy));
   });
+  $("since").hidden = since === null;
+  if (since !== null) {
+    show("since", fill("[[Counted since {time}]]", { time: (dayStart(since) === today ? "" : dateText(since, true) + " ") + clock(since) }));
+  }
   var lowest = gas ? null : night, row = $("total-standby");
   row.hidden = !lowest;
   if (lowest) {
@@ -293,14 +294,16 @@ function drawWalk() {
   show("when", view === "hour" ? "[[Last hour]]" : month ? monthText(start) : dateText(start));
 }
 
+/* "08:00 – 08:15": from one moment of the meter's clock to another. */
+function fromTo(from, to) { return clock(wallOf(line, from)) + " – " + clock(wallOf(line, to)); }
+
 /* Under the bars: the figures of the bar that is picked, or of all of them. */
 function drawDetail() {
   var month = view === "month", list = inView.list, b = list[picked];
   if (b) {
-    var at = wallOf(line, b.from);
-    tell(b, month ? dateText(at) : clock(at) + "–" + clock(wallOf(line, b.to)), inView.write);
+    tell(b, month ? dateText(wallOf(line, b.from)) : fromTo(b.from, b.to), inView.write);
   } else if (view === "hour") {
-    tell(inView.whole, clock(wallOf(line, list[0].from)) + "–" + clock(wallOf(line, list[barCount - 1].to)), watts);
+    tell(inView.whole, fromTo(list[0].from, list[barCount - 1].to), watts);
   } else {
     tell(inView.whole, month ? monthText(inView.start) : dateText(inView.start), sizeText);
   }
