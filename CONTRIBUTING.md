@@ -40,6 +40,8 @@ Outside `firmware/`:
 python3 -m unittest discover -s tools/p1sim             # tests of the pretend meter
 python3 -m unittest discover -s firmware/scripts/build  # tests of the build steps
 node --test "firmware/web/test/*.test.js"               # tests of the pages' scripts (Node.js 22+)
+python -m playwright install chromium                   # once, for the real-browser setup flows
+python -m unittest discover -s firmware/scripts/browser # setup page against the board API stub
 tools/images/render_images.sh                           # after editing an image in a src/ folder (Linux)
 ```
 

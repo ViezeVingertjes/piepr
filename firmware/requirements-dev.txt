@@ -1,6 +1,7 @@
 # The tools the checks and the release need, at the versions CI uses:
 #   pip install -r firmware/requirements-dev.txt
 platformio==6.2.0
+playwright==1.65.3
 clang-format==22.1.5
 esptool==5.7.0
 ruff==0.17.6
