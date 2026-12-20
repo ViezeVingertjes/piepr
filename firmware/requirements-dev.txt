@@ -3,5 +3,5 @@
 platformio==6.2.0
 clang-format==22.1.5
 esptool==5.7.0
-ruff==0.17.6
+ruff==0.17.7
 shellcheck-py==0.11.0.1
